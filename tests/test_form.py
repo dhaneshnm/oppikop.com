@@ -38,8 +38,10 @@ elif not live_endpoint.startswith("https://script.google.com/") or not live_endp
     print("::warning::ENDPOINT does not look like an Apps Script web app address (https://script.google.com/.../exec).")
 (pages / "unconnected.html").write_text(ENDPOINT_RE.sub('const ENDPOINT = "";', html))
 (pages / "connected.html").write_text(ENDPOINT_RE.sub('const ENDPOINT = "http://127.0.0.1:8765/exec";', html))
-for f in ("favicon.svg",):
-    (pages / f).write_bytes((site / f).read_bytes())
+for f in site.rglob("*"):
+    if f.is_file() and f.name != "index.html":
+        (pages / f.relative_to(site)).parent.mkdir(parents=True, exist_ok=True)
+        (pages / f.relative_to(site)).write_bytes(f.read_bytes())
 
 api = HTTPServer(("127.0.0.1", 8765), Api)
 web = HTTPServer(("127.0.0.1", 8766), partial(Quiet, directory=str(pages)))
@@ -53,8 +55,12 @@ def check(name, ok, detail=""):
 # Static checks on the page source
 left = re.findall(r"\[(?:YOUR[^\]]*|N)\]", html)
 check("no placeholders left in the page", not left, ", ".join(left))
-for f in ("favicon.svg", "og.png"):
+for f in ("icon.svg", "icon.png", "apple-touch-icon.png", "favicon.ico", "og.png"):
     check(f"{f} exists", (site / f).is_file())
+refs = re.findall(r'url\("([^"]+)"\)|href="([^"#:]+)"', html)
+missing = [r for pair in refs for r in pair if r and not (site / r).is_file()]
+check("every local file the page links exists", not missing, ", ".join(missing))
+check("fonts are self-hosted, as in the app", "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html)
 
 def fill(page, name="Ada Test", email="ada@example.com", goal="=SUM(A1) Spanish for a trip", hours="2 to 4 hours", tried="Duolingo for two weeks"):
     page.fill("#name", name); page.fill("#email", email); page.fill("#goal", goal)
@@ -67,6 +73,12 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1440, "height": 900})
     pg.goto("http://127.0.0.1:8766/unconnected.html"); fill(pg); pg.click("form .btn"); pg.wait_for_timeout(300)
     check("unconnected page refuses to send and shows a message", "not connected yet" in pg.inner_text("#status") and len(received) == 0)
+    pg.close()
+
+    pg = b.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto("http://127.0.0.1:8766/unconnected.html"); pg.wait_for_load_state("networkidle")
+    faces = pg.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/\"/g, '') + ' ' + f.weight))")
+    check("Archivo and Newsreader load", {"Archivo 400", "Archivo 600", "Newsreader 400", "Newsreader 600"} <= set(faces), ", ".join(faces))
     pg.close()
 
     pg = b.new_page(viewport={"width": 1440, "height": 900})
@@ -115,8 +127,9 @@ with sync_playwright() as p:
     check("unreachable server shows a message", "was not sent" in pg.inner_text("#status"))
     pg.close()
 
-    for name, vp in [("desktop", {"width": 1440, "height": 900}), ("phone", {"width": 390, "height": 844})]:
-        pg = b.new_page(viewport=vp, device_scale_factor=2)
+    for name, vp, scheme in [("desktop", {"width": 1440, "height": 900}, "light"), ("phone", {"width": 390, "height": 844}, "light"),
+                             ("desktop-dark", {"width": 1440, "height": 900}, "dark"), ("phone-dark", {"width": 390, "height": 844}, "dark")]:
+        pg = b.new_page(viewport=vp, device_scale_factor=2, color_scheme=scheme)
         pg.goto("http://127.0.0.1:8766/unconnected.html"); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(500)
         pg.screenshot(path=str(out / f"{name}.png"), full_page=True)
         pg.close()

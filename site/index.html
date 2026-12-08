@@ -16,149 +16,195 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Oppikop. Learn what you want in the time you have.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<meta name="application-name" content="Oppikop">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222020" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/archivo/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo/archivo-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--ink:#111111;--red:#E3241B;--paper:#FFFFFF;--muted:#4A4A4A}
+/* The Oppikop app's look (curious repo, app/assets/stylesheets/application.css): Archivo for the interface, Newsreader for reading text, plain neutral paper in light and dark, one red for actions. Keep the tokens in step with the app's :root. */
+/* Archivo and Newsreader from Fontsource 5.3.0, Latin subsets (SIL OFL 1.1, fonts/archivo/OFL.txt, fonts/newsreader/OFL.txt). A 600 face serves 700 without synthetic bold. */
+@font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+:root{
+  --bg:#f4f3f3;--surface:#ffffff;--soft:#e9e7e7;--fg:#1d1b1b;--muted:#5d5a5a;--line:#1d1b1b;--hair:#d9d6d6;--accent:#c8191b;
+  --body:"Archivo",Helvetica,Arial,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161515;--surface:#222020;--soft:#2c2a2a;--fg:#ecebeb;--muted:#aeaaaa;--line:#ecebeb;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark;
+}}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:18px;line-height:1.5}
-a{color:var(--ink)}a:hover{color:var(--red)}
-.wrap{max-width:1280px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 0;display:flex;flex-direction:column;gap:36px}
-.g,.n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px}
-.n div{border-top:3px solid var(--ink);padding-top:6px;font-weight:800;font-size:14px;color:var(--red)}
-header{align-items:baseline}
-.brand{grid-column:1;text-decoration:none;font-weight:800;font-size:24px;letter-spacing:-.02em}
-.tag{grid-column:2/span 2;margin:0;font-weight:600;font-size:15px;color:var(--red)}
-.signin{grid-column:4;font-size:15px;font-weight:600}
-h1{grid-column:1/-1;margin:0;font-weight:800;font-size:clamp(46px,8.6vw,128px);line-height:.96;letter-spacing:-.045em;max-width:11ch}
-.intro{row-gap:28px;padding-bottom:64px;border-bottom:3px solid var(--ink)}
-.lead{grid-column:1/span 2;margin:0;font-size:24px;line-height:1.4;max-width:24em}
-.aside{grid-column:3/span 2;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+/* The app bar: brand left, the one action right. */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
+.actions{margin-left:auto;font-size:13px}
+.actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:600;text-decoration:none}
+.actions a:hover{color:var(--accent)}
+
+.shell{max-width:1120px;margin:0 auto;padding:32px 16px 64px;overflow-wrap:anywhere}
+h1{margin:0 0 20px;font-size:clamp(34px,5.4vw,60px);font-weight:700;line-height:1.05;letter-spacing:-.025em;max-width:16ch;text-wrap:balance}
+.eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note{color:var(--muted);font-size:14px}
+
+/* The opening: the h1, then the lede in the reading voice beside who built it and the way to the form. */
+.hero{padding-bottom:40px}
+.intro{display:grid;gap:20px}
+.lede{margin:0;font:400 21px/1.5 var(--read);max-width:34em}
+.aside{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .aside p{margin:0}
-.btn{display:inline-block;background:var(--red);color:#FFF;border:0;border-radius:0;padding:15px 28px;min-height:52px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
-.btn:hover{color:#FFF;background:#B81A13}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 22px;border:0;border-radius:0;background:var(--fg);color:var(--bg);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--accent);color:var(--bg)}
 .btn[disabled]{opacity:.6;cursor:progress}
-.block{display:flex;flex-direction:column;gap:24px;padding-bottom:64px;border-bottom:3px solid var(--ink)}
-.kicker{margin:0;font-size:15px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
-.cols{list-style:none;margin:0;padding:0;row-gap:32px}
-.cols li{display:flex;flex-direction:column;gap:8px}
-.num{border-top:3px solid var(--ink);padding-top:6px;font-weight:800;font-size:14px;color:var(--red)}
-.cols h3{margin:0;font-size:clamp(24px,2.2vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.cols p{margin:0;font-size:17px}
-.why{border-top:1px solid var(--ink);padding-top:10px}
-.how .kicker{grid-column:1}
-.how .cols{grid-column:2/span 3;grid-template-columns:repeat(3,minmax(0,1fr));display:grid;column-gap:24px}
-.idea h2,.ask-intro h2{margin:0;font-size:clamp(34px,4vw,56px);font-weight:800;letter-spacing:-.035em;line-height:1}
-.idea .left{grid-column:1/span 2;display:flex;flex-direction:column;gap:16px}
-.idea .right{grid-column:3/span 2;display:flex;flex-direction:column;gap:16px}
-.idea .right p{margin:0}
-.main{row-gap:32px;padding-bottom:72px;border-bottom:3px solid var(--ink)}
-.ask-intro{grid-column:1/span 2;display:flex;flex-direction:column;gap:18px}
-.ask-intro p{margin:0;font-size:21px;max-width:24em}
+button.link{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* Each section under a 2 px rule, its label first (the app's route and next-step pattern). */
+.sec{margin-top:24px;padding-top:12px;border-top:2px solid var(--line)}
+.sec h3{margin:2px 0 4px;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.sec li p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.n{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Four across from 760 px, hairlines between (the app's stat row); rows on a phone. */
+.facts{list-style:none;margin:8px 0 0;padding:0;display:grid}
+.facts li{padding:12px 0;border-bottom:1px solid var(--hair)}
+.facts li:last-child{border-bottom:0}
+
+/* Numbered rows (the sample page's module list). */
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
+.steps li:last-child{border-bottom:0}
+.steps li>*{grid-column:2}
+.steps .n{grid-column:1;grid-row:1}
+
+/* The idea: the heading and the argument in the reading voice. */
+.idea h2{margin:0;font:600 32px/1.15 var(--read);letter-spacing:-.01em;text-wrap:balance}
+.read{font:400 18px/1.65 var(--read);max-width:66ch}
+.read p{margin:0 0 .75em}
+.read>:last-child{margin-bottom:0}
+.idea .read{margin-top:16px}
+
+/* The form. */
+.ask{padding-top:16px}
+.ask h2,.thanks h2{margin:0 0 12px;font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.ask-intro p{margin:0 0 10px;font-size:17px;max-width:30em}
 .strong{font-weight:600}
-.formcol{grid-column:3/span 2}
-form{margin:0;display:flex;flex-direction:column;gap:22px}
-.row2{display:flex;flex-wrap:wrap;gap:22px 24px}
-.field{display:flex;flex-direction:column;gap:4px}
-.row2 .field{flex:1 1 200px}
-label{font-size:14px;font-weight:600}
-.opt{font-weight:400;color:var(--muted)}
-input,textarea,select{width:100%;font:inherit;font-size:18px;color:var(--ink);background:#FFF;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 0;min-height:44px}
-select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 8px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:28px;cursor:pointer}
-textarea{border:2px solid var(--ink);padding:10px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--red);outline-offset:2px}
+.formcol{margin-top:24px}
+form{margin:0;display:flex;flex-direction:column;gap:18px}
+.row2{display:flex;flex-wrap:wrap;gap:18px 16px}
+.row2 .field{flex:1 1 200px;min-width:0}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:14px;color:var(--muted)}
+input,textarea,select{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--muted);border-radius:0;background:var(--surface);color:var(--fg);font:inherit;font-size:17px}
+textarea{padding:10px 12px;line-height:1.5;resize:vertical}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+::placeholder{color:var(--muted);opacity:1}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 form .btn{align-self:flex-start}
-.ghost{align-self:flex-start;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:12px 22px;min-height:48px;font:inherit;font-weight:600;cursor:pointer}
-.status{margin:0;font-size:16px;min-height:1px}
-.status.err{color:var(--red);font-weight:600}
-.thanks{display:flex;flex-direction:column;gap:16px;padding-top:4px}
-.thanks h2{margin:0;font-size:clamp(40px,4.6vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1;outline:none}
-.thanks p{margin:0;font-size:21px;max-width:24em}
-footer{padding:18px 0 32px;font-size:14px;row-gap:10px}
-footer p{margin:0}
-.c12{grid-column:1/span 2}.c34{grid-column:3/span 2}
-@media (max-width:760px){
-  .g{grid-template-columns:minmax(0,1fr);row-gap:12px}
-  .g>*{grid-column:auto !important}
-  .how .cols{grid-template-columns:minmax(0,1fr)}
-  .formcol{margin-top:24px}
-  .lead{font-size:21px}
-  .intro,.block,.main{padding-bottom:48px}
+.status{margin:0;font-size:14px;min-height:1px}
+.status.err{color:var(--accent);font-weight:600}
+.thanks{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.thanks h2{outline:none}
+.thanks p{margin:0;font-size:17px}
+
+.foot{width:min(100% - 32px,1088px);margin:0 auto;padding:16px 0 40px;border-top:1px solid var(--hair);display:grid;gap:10px;font-size:13px;color:var(--muted)}
+.foot p{margin:0;max-width:60ch}
+.foot a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:600}
+
+@media (min-width:760px){
+  .shell{padding-top:56px}
+  h1{margin-bottom:28px}
+  .hero{padding-bottom:56px}
+  .intro{grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:48px;align-items:start}
+  .sec{margin-top:40px}
+  .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .facts li{padding:12px 16px 4px;border-bottom:0}
+  .facts li:first-child{padding-left:0}
+  .facts li+li{border-left:1px solid var(--hair)}
+  .steps li{grid-template-columns:48px minmax(0,16rem) minmax(0,1fr);column-gap:16px}
+  .steps h3{grid-column:2;grid-row:1}
+  .steps li p{grid-column:3;grid-row:1}
+  .idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:48px;align-items:start}
+  .idea .read{margin-top:4px}
+  .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32rem);gap:48px;align-items:start}
+  .formcol{margin-top:0}
+  .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="n" aria-hidden="true"><div>1</div><div>2</div><div>3</div><div>4</div></div>
-
-<header class="g">
-<a class="brand" href="#top">oppikop</a>
-<p class="tag">Learning built around you</p>
-<a class="signin" href="https://app.oppikop.com/">Sign in</a>
+<header class="topbar">
+<a class="brand" href="#top">Oppikop</a>
+<nav class="actions"><a href="https://app.oppikop.com/">Sign in</a></nav>
 </header>
 
-<main>
-<div class="wrap" style="padding:0;gap:36px">
+<main class="shell">
 
-<section id="top" class="g">
-<h1>Learn what you want in the time you have.</h1>
-</section>
-
-<section class="g intro">
-<p class="lead">Oppikop builds a course around one person: your goal, your hours, your budget and where you are starting from. It is for adults with jobs, families and full weeks.</p>
+<section id="top" class="hero">
+<h1>Learn what you want in the time you have</h1>
+<div class="intro">
+<p class="lede">Oppikop builds a course around one person: your goal, your hours, your budget and where you are starting from. It is for adults with jobs, families and full weeks.</p>
 <div class="aside">
-<p>Built by <a href="https://www.linkedin.com/in/dneelamana/" target="_blank" rel="noopener">Dhanesh Neela Mana</a>, ex-Amazon and former cofounder and CTO of MasterEd (a voice AI tutoring company).</p>
+<p class="note">Built by <a href="https://www.linkedin.com/in/dneelamana/" target="_blank" rel="noopener">Dhanesh Neela Mana</a>, ex-Amazon and former cofounder and CTO of MasterEd (a voice AI tutoring company).</p>
 <a class="btn" href="#ask">Tell us what you want to learn</a>
+</div>
 </div>
 </section>
 
-<section class="block" aria-labelledby="h-four">
-<h2 class="kicker" id="h-four">Built around four things</h2>
-<ol class="g cols">
-<li><span class="num">1</span><h3>Your goal</h3><p>What you want to learn, and why it matters now.</p></li>
-<li><span class="num">2</span><h3>Your time</h3><p>The hours you really have each week, not the hours a course assumes.</p></li>
-<li><span class="num">3</span><h3>Your budget</h3><p>What you can afford to spend on it.</p></li>
-<li><span class="num">4</span><h3>Your starting point</h3><p>What you already know and what you have tried.</p></li>
+<section class="sec" aria-labelledby="h-four">
+<h2 class="eyebrow" id="h-four">Built around four things</h2>
+<ol class="facts">
+<li><span class="n">1</span><h3>Your goal</h3><p>What you want to learn, and why it matters now.</p></li>
+<li><span class="n">2</span><h3>Your time</h3><p>The hours you really have each week, not the hours a course assumes.</p></li>
+<li><span class="n">3</span><h3>Your budget</h3><p>What you can afford to spend on it.</p></li>
+<li><span class="n">4</span><h3>Your starting point</h3><p>What you already know and what you have tried.</p></li>
 </ol>
 </section>
 
-<section class="block" aria-labelledby="h-why">
-<h2 class="kicker" id="h-why">Whatever the reason</h2>
-<ul class="g cols">
-<li class="why"><h3>A curiosity</h3><p>Something you have wanted to understand for years.</p></li>
-<li class="why"><h3>A career move</h3><p>A skill your next role asks for.</p></li>
-<li class="why"><h3>A someday goal</h3><p>Important to you, but never urgent, so it waits.</p></li>
-<li class="why"><h3>A hard deadline</h3><p>A new job, an exam or a project that starts soon.</p></li>
+<section class="sec" aria-labelledby="h-why">
+<h2 class="eyebrow" id="h-why">Whatever the reason</h2>
+<ul class="facts">
+<li><h3>A curiosity</h3><p>Something you have wanted to understand for years.</p></li>
+<li><h3>A career move</h3><p>A skill your next role asks for.</p></li>
+<li><h3>A someday goal</h3><p>Important to you, but never urgent, so it waits.</p></li>
+<li><h3>A hard deadline</h3><p>A new job, an exam or a project that starts soon.</p></li>
 </ul>
 </section>
 
-<section class="block g how" aria-labelledby="h-how" style="display:grid">
-<h2 class="kicker" id="h-how">How it works</h2>
-<ol class="cols">
-<li><span class="num">1</span><h3>Tell us</h3><p>Your goal, your hours each week and what you have already tried. Dhanesh replies by email.</p></li>
-<li><span class="num">2</span><h3>We build your course</h3><p>Lessons, videos and quizzes, ending in a final. Paced to the hours you gave us.</p></li>
-<li><span class="num">3</span><h3>Learn with a TA</h3><p>An AI teaching assistant answers your questions and points out what you have missed.</p></li>
+<section class="sec" aria-labelledby="h-how">
+<h2 class="eyebrow" id="h-how">How it works</h2>
+<ol class="steps">
+<li><span class="n">1</span><h3>Tell us</h3><p>Your goal, your hours each week and what you have already tried. Dhanesh replies by email.</p></li>
+<li><span class="n">2</span><h3>We build your course</h3><p>Lessons, videos and quizzes, ending in a final. Paced to the hours you gave us.</p></li>
+<li><span class="n">3</span><h3>Learn with a TA</h3><p>An AI teaching assistant answers your questions and points out what you have missed.</p></li>
 </ol>
 </section>
 
-<section class="g block idea" aria-labelledby="h-idea" style="display:grid">
-<div class="left">
-<p class="kicker">The idea behind it</p>
+<section class="sec idea" aria-labelledby="h-idea">
+<div>
+<p class="eyebrow">The idea behind it</p>
 <h2 id="h-idea">Why one person at a time</h2>
 </div>
-<div class="right">
+<div class="read">
 <p>In 1984, the education researcher Benjamin Bloom reported that students taught one to one by a tutor did two standard deviations better than students taught in a class.</p>
 <p>Later studies find a smaller gain, about a third of a standard deviation on average. That is still more than most education programs achieve.</p>
 <p>Those studies are mostly of school students, and most adults cannot hire a tutor. Oppikop is our attempt to build the next best thing with AI: a course made for you alone.</p>
 </div>
 </section>
 
-<section id="ask" class="g main" aria-labelledby="h-ask">
+<section id="ask" class="sec ask" aria-labelledby="h-ask">
 <div class="ask-intro">
 <h2 id="h-ask">What do you want to learn?</h2>
 <p>Tell us your goal and how much time you have.</p>
@@ -167,11 +213,11 @@ footer p{margin:0}
 <div class="formcol">
 <form id="ask-form" novalidate>
 <div class="row2">
-<div class="field"><label for="name">Your name <span class="opt">(optional)</span></label><input id="name" name="name" type="text" autocomplete="name" maxlength="200"></div>
+<div class="field"><label for="name">Your name (optional)</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200"></div>
 <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
 </div>
 <div class="field"><label for="goal">What do you want to learn, and why now?</label><textarea id="goal" name="goal" rows="3" maxlength="4000" required placeholder="Anything counts. Work, a hobby, a language, an exam."></textarea></div>
-<div class="field"><label for="hours">How many hours a week can you give it? <span class="opt">(optional)</span></label>
+<div class="field"><label for="hours">How many hours a week can you give it? (optional)</label>
 <select id="hours" name="hours">
 <option value="">Choose one</option>
 <option>Under 2 hours</option>
@@ -180,7 +226,7 @@ footer p{margin:0}
 <option>More than 8 hours</option>
 <option>Not sure yet</option>
 </select></div>
-<div class="field"><label for="tried">What have you already tried? <span class="opt">(optional)</span></label><textarea id="tried" name="tried" rows="3" maxlength="4000" placeholder="Courses, books, videos, a tutor, nothing yet."></textarea></div>
+<div class="field"><label for="tried">What have you already tried? (optional)</label><textarea id="tried" name="tried" rows="3" maxlength="4000" placeholder="Courses, books, videos, a tutor, nothing yet."></textarea></div>
 <input type="hidden" name="source" value="">
 <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <button class="btn" type="submit">Send my answer</button>
@@ -189,19 +235,17 @@ footer p{margin:0}
 <div id="thanks" class="thanks" hidden>
 <h2 tabindex="-1">Thank you.</h2>
 <p>Your answer is in. Dhanesh will write back to you by email.</p>
-<button id="again" class="ghost" type="button">Send another</button>
+<button id="again" class="link" type="button">Send another</button>
 </div>
 </div>
 </section>
 
-</div>
 </main>
 
-<footer class="g">
-<p class="c12">© 2026 Oppikop LLC · College Station, Texas<br><a href="mailto:hello@oppikop.com">hello@oppikop.com</a></p>
-<p class="c34" id="privacy">Privacy: your answers go to a private spreadsheet that only Dhanesh can open. Your email is used only to reply to you. Ask and we will delete your answers.</p>
+<footer class="foot">
+<p>© 2026 Oppikop LLC · College Station, Texas<br><a href="mailto:hello@oppikop.com">hello@oppikop.com</a></p>
+<p id="privacy">Privacy: your answers go to a private spreadsheet that only Dhanesh can open. Your email is used only to reply to you. Ask and we will delete your answers.</p>
 </footer>
-</div>
 
 <script>
 // Paste your Google Apps Script web app address here. It ends in /exec.

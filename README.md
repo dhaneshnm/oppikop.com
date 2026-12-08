@@ -6,10 +6,25 @@ Landing page for Oppikop LLC.
 
 | Path | What it is |
 |---|---|
-| `site/` | The published site: `index.html`, `favicon.svg`, `og.png` (link preview image, 1200x630). Only this folder is deployed. |
+| `site/` | The published site: `index.html`, the app's icons (`icon.svg`, `icon.png`, `apple-touch-icon.png`, `favicon.ico`), `fonts/` (Archivo and Newsreader) and `og.png` (link preview image, 1200x630). Only this folder is deployed. |
+| `design/og-card.html` | Source of `og.png`. |
 | `apps-script/Code.gs` | Google Apps Script that saves each form answer as a row in the User Research Evidence Log. Not deployed by GitHub. It lives in the sheet. |
 | `tests/test_form.py` | Playwright tests for the form, run against a stand-in for the Apps Script web app. |
 | `.github/workflows/deploy.yml` | Runs the tests on every push. Deploys `site/` to GitHub Pages only if every check passes. |
+
+## Look
+
+The page uses the Oppikop app's look, taken from the app repo (`curious`): the colour tokens and type in `app/assets/stylesheets/application.css` (light and dark), the fonts in `app/assets/fonts/`, and the icons in `app/assets/images/` and `public/favicon.ico`. When the app's look changes, copy the change here. `og.png` follows the app's sample link card (`app/assets/images/sample-card.png`).
+
+To re-render `og.png` after editing `design/og-card.html`:
+
+```
+python -c "import pathlib; from playwright.sync_api import sync_playwright as s
+with s() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 630})
+    pg.goto(pathlib.Path('design/og-card.html').resolve().as_uri()); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
+    pg.screenshot(path='site/og.png'); b.close()"
+```
 
 ## Connecting the form
 

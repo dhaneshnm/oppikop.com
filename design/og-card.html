@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Source of site/og.png, the link preview card (1200x630). Same layout and colours as the app's free-sample card
+     (curious repo, app/assets/images/sample-card.png). Re-render with the command in README.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"Archivo";src:url("../site/fonts/archivo/archivo-latin-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Archivo";src:url("../site/fonts/archivo/archivo-latin-600-normal.woff2") format("woff2");font-weight:600}
+html,body{margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#171513;color:#ece6dc;font-family:"Archivo",Helvetica,Arial,sans-serif}
+.card{box-sizing:border-box;width:1200px;height:630px;padding:110px 80px 0;position:relative}
+h1{margin:0;font-size:88px;font-weight:600;line-height:1.02;letter-spacing:-.025em;max-width:960px}
+p{margin:26px 0 0;font-size:36px;line-height:1.2;color:#b5ab9c}
+.rule{position:absolute;left:80px;right:80px;top:442px;height:3px;background:#ece6dc}
+.brand{position:absolute;left:80px;top:494px;font-size:38px;font-weight:600;line-height:1.1}
+.mark{position:absolute;right:80px;top:474px;width:84px;height:84px;display:block}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Learn what you want in the time you have</h1>
+<p>A course built around your goal and your hours.</p>
+<div class="rule"></div>
+<div class="brand">Oppikop</div>
+<img class="mark" src="../site/icon.svg" alt="">
+</div>
+</body>
+</html>
