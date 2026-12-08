@@ -14,7 +14,7 @@ Landing page for Oppikop LLC.
 
 ## Look
 
-The page uses the Oppikop app's look, taken from the app repo (`curious`): the colour tokens and type in `app/assets/stylesheets/application.css` (light and dark), the fonts in `app/assets/fonts/`, and the icons in `app/assets/images/` and `public/favicon.ico`. When the app's look changes, copy the change here. `og.png` follows the app's sample link card (`app/assets/images/sample-card.png`).
+The page uses the Oppikop app's look, taken from the app repo (`curious`): the colour tokens and type in `app/assets/stylesheets/application.css` (light and dark), the fonts in `app/assets/fonts/`, and the icons in `app/assets/images/` and `public/favicon.ico`. When the app's look changes, copy the change here. `og.png` follows the opening of the page: the dark band, the serif headline and the squares around one red square.
 
 To re-render `og.png` after editing `design/og-card.html`:
 
