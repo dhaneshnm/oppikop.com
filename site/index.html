@@ -17,89 +17,161 @@
 <meta property="og:image:alt" content="Oppikop. Learn what you want in the time you have.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="application-name" content="Oppikop">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222020" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1d1b1b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/archivo/archivo-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/newsreader/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader/newsreader-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* The Oppikop app's look (curious repo, app/assets/stylesheets/application.css): Archivo for the interface, Newsreader for reading text, plain neutral paper in light and dark, one red for actions. Keep the tokens in step with the app's :root. */
-/* Archivo and Newsreader from Fontsource 5.3.0, Latin subsets (SIL OFL 1.1, fonts/archivo/OFL.txt, fonts/newsreader/OFL.txt). A 600 face serves 700 without synthetic bold. */
 @font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+
+/* The app's tokens. .paper is the page's own scheme; .ink is the dark set, used in both schemes for the opening and the close. */
+:root,.paper{
+  --bg:#f4f3f3;--surface:#ffffff;--soft:#e9e7e7;--fg:#1d1b1b;--muted:#5d5a5a;--line:#1d1b1b;--hair:#d9d6d6;--accent:#c8191b;color-scheme:light;
+}
 :root{
-  --bg:#f4f3f3;--surface:#ffffff;--soft:#e9e7e7;--fg:#1d1b1b;--muted:#5d5a5a;--line:#1d1b1b;--hair:#d9d6d6;--accent:#c8191b;
+  --ink:#1d1b1b;--class:#6b6767;
   --body:"Archivo",Helvetica,Arial,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#161515;--surface:#222020;--soft:#2c2a2a;--fg:#ecebeb;--muted:#aeaaaa;--line:#ecebeb;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark;
-}}
+.ink{
+  --bg:var(--ink);--surface:#222020;--soft:#2c2a2a;--fg:#ecebeb;--muted:#aeaaaa;--line:#ecebeb;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark;
+  background:var(--bg);color:var(--fg);
+}
+@media (prefers-color-scheme:dark){
+  :root,.paper{
+    --bg:#161515;--surface:#222020;--soft:#2c2a2a;--fg:#ecebeb;--muted:#aeaaaa;--line:#ecebeb;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark;
+  }
+  :root{--ink:#000000}
+}
+.paper{background:var(--bg);color:var(--fg)}
+
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.6 var(--body)}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+main{overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.sec{padding:60px 0}
+.h{margin:0;font:600 clamp(32px,4.2vw,56px)/1.04 var(--read);letter-spacing:-.02em;text-wrap:balance}
+.note{margin:0;color:var(--muted);font-size:14px}
 
-/* The app bar: brand left, the one action right. */
-.topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:16px}
+.topbar{border-bottom:1px solid var(--hair);padding:10px 16px;display:flex;align-items:center;gap:16px}
 .brand{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
 .actions{margin-left:auto;font-size:13px}
 .actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:600;text-decoration:none}
 .actions a:hover{color:var(--accent)}
 
-.shell{max-width:1120px;margin:0 auto;padding:32px 16px 64px;overflow-wrap:anywhere}
-h1{margin:0 0 20px;font-size:clamp(34px,5.4vw,60px);font-weight:700;line-height:1.05;letter-spacing:-.025em;max-width:16ch;text-wrap:balance}
-.eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.note{color:var(--muted);font-size:14px}
-
-/* The opening: the h1, then the lede in the reading voice beside who built it and the way to the form. */
-.hero{padding-bottom:40px}
-.intro{display:grid;gap:20px}
-.lede{margin:0;font:400 21px/1.5 var(--read);max-width:34em}
-.aside{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
-.aside p{margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 22px;border:0;border-radius:0;background:var(--fg);color:var(--bg);font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin:0;padding:0 24px;border:0;border-radius:0;background:var(--fg);color:var(--bg);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--accent);color:var(--bg)}
 .btn[disabled]{opacity:.6;cursor:progress}
 button.link{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 
-/* Each section under a 2 px rule, its label first (the app's route and next-step pattern). */
-.sec{margin-top:24px;padding-top:12px;border-top:2px solid var(--line)}
-.sec h3{margin:2px 0 4px;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
-.sec li p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
-.n{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+/* The field. A class: rows of identical squares. Around one of them the squares swell and brighten, and that one is red.
+   The script draws the squares to fit the box; without it the one red square still stands where .anchor puts it.
+   --p is the pitch of the rows. .anchor marks the one: its centre is the centre of the swell. */
+.crowd{position:relative;overflow:hidden;--p:26px;--spread:1;height:calc(var(--p)*11)}
+.anchor{position:absolute;left:calc(16px + var(--p)*4.47);top:calc(var(--p)*5.5);width:calc(var(--p)*.94);height:calc(var(--p)*.94);margin:calc(var(--p)*-.47) 0 0 calc(var(--p)*-.47);background:var(--accent)}
+.crowd.on .anchor{visibility:hidden}
+.crowd svg{position:absolute;left:0;top:0;display:block}
+.crowd rect{fill:var(--fg);opacity:var(--o);transform:scale(var(--s));transform-box:fill-box;transform-origin:center}
+.crowd rect.one{fill:var(--accent)}
+/* The one motion on the page: the class starts identical, one square turns red, and the rest give way around it. */
+@media (prefers-reduced-motion:no-preference){
+  .crowd.go rect{animation:swell .9s cubic-bezier(.2,.7,.2,1) var(--dl) both}
+  .crowd.go rect.one{animation:step 1.25s cubic-bezier(.3,.7,.2,1) .15s both}
+  @keyframes swell{from{opacity:.2;transform:scale(1)}}
+  @keyframes step{0%{fill:var(--fg);opacity:.2;transform:scale(1)}32%{fill:var(--accent);opacity:1;transform:scale(1)}}
+}
 
-/* Four across from 760 px, hairlines between (the app's stat row); rows on a phone. */
-.facts{list-style:none;margin:8px 0 0;padding:0;display:grid}
-.facts li{padding:12px 0;border-bottom:1px solid var(--hair)}
-.facts li:last-child{border-bottom:0}
+/* The opening. */
+.hero{position:relative;overflow:hidden}
+.hero-copy{position:relative;padding:26px 16px 52px}
+h1{margin:0 0 18px;font:600 clamp(36px,10.2vw,46px)/1.02 var(--read);letter-spacing:-.024em;text-wrap:balance}
+.lede{margin:0;font:400 20px/1.5 var(--read);max-width:31em}
+.aside{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.aside .note{max-width:34em}
+.aside .note a{color:var(--fg)}
 
-/* Numbered rows (the sample page's module list). */
-.steps{list-style:none;margin:8px 0 0;padding:0}
-.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
-.steps li:last-child{border-bottom:0}
+/* The why, straight after. The class again, now sorted by how well each student did: ninety-two squares in a bell.
+   The red square is a student taught one to one, two standard deviations to the right. */
+.idea{border-top:1px solid var(--hair);padding:56px 0 64px}
+.idea-grid{display:grid;gap:30px}
+.idea-text{display:contents}
+.idea-head{order:1}
+.chart{order:2;margin:0;min-width:0}
+.reads{order:3;display:grid;gap:16px}
+.kicker{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--muted)}
+.reads p{margin:0;font:400 19px/1.6 var(--read)}
+.reads p:first-child{font-size:clamp(21px,2vw,25px);line-height:1.42}
+.plot{position:relative}
+.plot svg{display:block;width:100%;height:auto}
+.c-class rect{fill:var(--class)}
+.c-one{fill:var(--accent)}
+.axis{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.stem{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.lab{position:absolute;top:0;margin:0;max-width:44%;font-size:13px;font-weight:600;line-height:1.25}
+.lab-class{left:2.1%;display:flex;gap:8px}
+.lab-class i{flex:none;width:11px;height:11px;margin-top:2px;background:var(--class)}
+.lab-tutor{right:15.53%;text-align:right;text-wrap:balance}
+/* Under the axis, from the middle of the class: how far the one moved. */
+.dims{margin-left:50%;padding-top:14px;display:grid;gap:12px;font-size:13px;line-height:1.3}
+.bar{position:relative;display:block;width:63.158%;height:10px;margin-bottom:7px}
+.third .bar{width:10.526%}
+.bar::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:var(--accent)}
+.third .bar::before{background:var(--muted)}
+.bar i{position:absolute;top:0;left:0;width:10px;height:10px;margin-left:-5px;background:var(--class)}
+.bar i:last-child{left:100%;background:var(--accent)}
+.third .bar i:last-child{background:var(--bg);border:1px dashed var(--fg)}
+.dl{display:block;font-weight:600}
+.third .dl{font-weight:400;color:var(--muted)}
+
+/* Four things, set around the one. */
+.four-grid{display:grid;gap:30px}
+.around{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr}
+.around li{padding:20px}
+.around li:nth-child(odd){padding-left:0;border-right:2px solid var(--line)}
+.around li:nth-child(even){padding-right:0}
+.around li:nth-child(-n+2){padding-top:0;border-bottom:2px solid var(--line)}
+.around li:nth-child(n+3){padding-bottom:0}
+.around::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-12px 0 0 -12px;background:var(--accent);box-shadow:0 0 0 8px var(--bg)}
+.around h3{margin:0 0 6px;font:600 clamp(22px,2.9vw,36px)/1.1 var(--read);letter-spacing:-.014em}
+.around p{margin:0;font-size:15px;line-height:1.5;color:var(--muted);max-width:24em}
+
+/* The reasons, read down like a contents page. */
+.why{background:var(--soft)}
+.reasons{list-style:none;margin:26px 0 0;padding:0;border-top:2px solid var(--line)}
+.reasons li{display:grid;gap:4px;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 22%,transparent)}
+.reasons li:last-child{border-bottom:0;padding-bottom:0}
+.reasons h3{margin:0;font:600 clamp(30px,4.6vw,58px)/1.04 var(--read);letter-spacing:-.022em}
+.reasons p{margin:0;font:400 18px/1.45 var(--read);color:var(--muted)}
+
+/* The steps: a true sequence, each a numbered square, joined by one line. */
+.steps{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:28px}
+.steps li{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:18px;align-items:start}
 .steps li>*{grid-column:2}
-.steps .n{grid-column:1;grid-row:1}
+.steps .n{position:relative;grid-column:1;grid-row:1 / span 2;display:grid;place-items:center;width:52px;height:52px;background:var(--fg);color:var(--bg);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:25px;top:52px;bottom:-28px;width:2px;background:var(--line)}
+.steps h3{margin:2px 0 4px;font:600 clamp(24px,2.3vw,30px)/1.15 var(--read);letter-spacing:-.012em}
+.steps p{margin:0;font-size:16px;line-height:1.55;color:var(--muted);max-width:28em}
 
-/* The idea: the heading and the argument in the reading voice. */
-.idea h2{margin:0;font:600 32px/1.15 var(--read);letter-spacing:-.01em;text-wrap:balance}
-.read{font:400 18px/1.65 var(--read);max-width:66ch}
-.read p{margin:0 0 .75em}
-.read>:last-child{margin-bottom:0}
-.idea .read{margin-top:16px}
-
-/* The form. */
-.ask{padding-top:16px}
-.ask h2,.thanks h2{margin:0 0 12px;font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
-.ask-intro p{margin:0 0 10px;font-size:17px;max-width:30em}
+/* The close, dark again: the one, the question, and the card to answer on. */
+.ask{padding:0 0 64px}
+.ask-grid{display:grid;gap:28px}
+.ask .crowd{--p:22px;--spread:.62;height:calc(var(--p)*7);margin:0 -16px 18px}
+.ask .anchor{left:calc(16px + var(--p)*.47);top:calc(var(--p)*3.5)}
+.ask-intro h2{margin:0 0 16px;font:600 clamp(34px,4.6vw,60px)/1.03 var(--read);letter-spacing:-.022em;text-wrap:balance}
+.ask-intro p{margin:0 0 10px;font-size:17px;max-width:26em}
 .strong{font-weight:600}
-.formcol{margin-top:24px}
+.card{background:var(--surface);border:1px solid var(--hair);padding:20px}
 form{margin:0;display:flex;flex-direction:column;gap:18px}
 .row2{display:flex;flex-wrap:wrap;gap:18px 16px}
 .row2 .field{flex:1 1 200px;min-width:0}
@@ -112,105 +184,159 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer
   background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 ::placeholder{color:var(--muted);opacity:1}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-form .btn{align-self:flex-start}
+form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 .status{margin:0;font-size:14px;min-height:1px}
 .status.err{color:var(--accent);font-weight:600}
 .thanks{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.thanks h2{outline:none}
+.thanks h2{margin:0 0 4px;font:600 34px/1.1 var(--read);letter-spacing:-.015em;outline:none}
 .thanks p{margin:0;font-size:17px}
 
-.foot{width:min(100% - 32px,1088px);margin:0 auto;padding:16px 0 40px;border-top:1px solid var(--hair);display:grid;gap:10px;font-size:13px;color:var(--muted)}
+.foot{border-top:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.foot .wrap{padding-top:16px;padding-bottom:40px;display:grid;gap:10px}
 .foot p{margin:0;max-width:60ch}
 .foot a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:600}
 
 @media (min-width:760px){
-  .shell{padding-top:56px}
-  h1{margin-bottom:28px}
-  .hero{padding-bottom:56px}
-  .intro{grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:48px;align-items:start}
-  .sec{margin-top:40px}
-  .facts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .facts li{padding:12px 16px 4px;border-bottom:0}
-  .facts li:first-child{padding-left:0}
-  .facts li+li{border-left:1px solid var(--hair)}
-  .steps li{grid-template-columns:48px minmax(0,16rem) minmax(0,1fr);column-gap:16px}
-  .steps h3{grid-column:2;grid-row:1}
-  .steps li p{grid-column:3;grid-row:1}
-  .idea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:48px;align-items:start}
-  .idea .read{margin-top:4px}
-  .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32rem);gap:48px;align-items:start}
-  .formcol{margin-top:0}
-  .foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+  .sec{padding:96px 0}
+  .lab{font-size:15px}
+  .lab-class i{width:14px;height:14px}
+  .dims{font-size:15px;padding-top:16px}
+  .bar{height:14px}
+  .bar::before{top:6px}
+  .bar i{width:14px;height:14px;margin-left:-7px}
+  .around li{padding:36px 40px}
+  .around::after{width:30px;height:30px;margin:-16px 0 0 -16px;box-shadow:0 0 0 12px var(--bg)}
+  .around p{font-size:16px}
+  .reasons li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:baseline;padding:22px 0}
+  .reasons p{font-size:20px}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin-top:44px}
+  .steps li{display:block}
+  .steps .n{margin-bottom:24px}
+  .steps li:not(:last-child)::before{left:52px;right:-48px;top:25px;bottom:auto;width:auto;height:2px}
+  .card{padding:28px 32px 32px}
+  .foot .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+}
+@media (min-width:900px){
+  /* Copy on the left; the class fills the right, from the copy's edge to the edge of the window, and runs off it. */
+  .hero{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,46rem) minmax(0,22rem) minmax(16px,1fr);min-height:clamp(620px,calc(100vh - 65px),860px);min-height:clamp(620px,calc(100svh - 65px),860px)}
+  .hero-copy{grid-column:2;grid-row:1;align-self:center;padding:72px 0 96px;container-type:inline-size}
+  .hero .crowd{grid-column:3 / -1;grid-row:1;--p:40px;height:auto;margin-left:20px}
+  .hero .anchor{left:calc(var(--p)*5.5);top:46%}
+  h1{margin-bottom:26px;font-size:clamp(40px,5vw,80px);font-size:clamp(40px,10.6cqw,80px)}
+  .lede{font-size:22px;max-width:27em}
+  .aside{margin-top:34px}
+  .idea{padding:104px 0 112px}
+  .idea-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:80px;align-items:center}
+  .idea-text{display:block}
+  .idea-head{margin-bottom:30px}
+  .four-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;align-items:start}
+}
+@media (min-width:960px){
+  .ask{padding:104px 0 112px}
+  .ask-grid{grid-template-columns:minmax(0,1fr) minmax(0,36rem);gap:72px;align-items:start}
+  .ask-intro{position:sticky;top:32px}
+  .ask .crowd{--p:26px;margin:0 0 26px}
+  .ask .anchor{left:calc(var(--p)*.47)}
 }
 </style>
 </head>
 <body>
+<div class="ink">
 <header class="topbar">
 <a class="brand" href="#top">Oppikop</a>
 <nav class="actions"><a href="https://app.oppikop.com/">Sign in</a></nav>
 </header>
 
-<main class="shell">
+<main>
 
 <section id="top" class="hero">
+<div class="crowd" aria-hidden="true"><span class="anchor"></span></div>
+<div class="hero-copy">
 <h1>Learn what you want in the time you have</h1>
-<div class="intro">
 <p class="lede">Oppikop builds a course around one person: your goal, your hours, your budget and where you are starting from. It is for adults with jobs, families and full weeks.</p>
 <div class="aside">
-<p class="note">Built by <a href="https://www.linkedin.com/in/dneelamana/" target="_blank" rel="noopener">Dhanesh Neela Mana</a>, ex-Amazon and former cofounder and CTO of MasterEd (a voice AI tutoring company).</p>
 <a class="btn" href="#ask">Tell us what you want to learn</a>
+<p class="note">Built by <a href="https://www.linkedin.com/in/dneelamana/" target="_blank" rel="noopener">Dhanesh Neela Mana</a>, ex-Amazon and former cofounder and CTO of MasterEd (a voice AI tutoring company).</p>
 </div>
 </div>
 </section>
 
-<section class="sec" aria-labelledby="h-four">
-<h2 class="eyebrow" id="h-four">Built around four things</h2>
-<ol class="facts">
-<li><span class="n">1</span><h3>Your goal</h3><p>What you want to learn, and why it matters now.</p></li>
-<li><span class="n">2</span><h3>Your time</h3><p>The hours you really have each week, not the hours a course assumes.</p></li>
-<li><span class="n">3</span><h3>Your budget</h3><p>What you can afford to spend on it.</p></li>
-<li><span class="n">4</span><h3>Your starting point</h3><p>What you already know and what you have tried.</p></li>
-</ol>
+<section class="idea" aria-labelledby="h-idea">
+<div class="wrap idea-grid">
+<div class="idea-text">
+<div class="idea-head">
+<p class="kicker">The idea behind it</p>
+<h2 class="h" id="h-idea">Why one person at a time</h2>
+</div>
+<div class="reads">
+<p>In 1984, the education researcher Benjamin Bloom reported that students taught one to one by a tutor did two standard deviations better than students taught in a class.</p>
+<p>Later studies find a smaller gain, about a third of a standard deviation on average. That is still more than most education programs achieve.</p>
+<p>Those studies are mostly of school students, and most adults cannot hire a tutor. Oppikop is our attempt to build the next best thing with AI: a course made for you alone.</p>
+</div>
+</div>
+<figure class="chart">
+<div class="plot">
+<p class="lab lab-class" aria-hidden="true"><i></i>Taught in a class</p>
+<p class="lab lab-tutor" aria-hidden="true">Taught one to one by a tutor</p>
+<svg viewBox="0 0 190 150" role="img" aria-label="A class drawn as grey squares stacked into a bell curve along one axis, most of them in the middle. One red square stands two standard deviations to the right of the middle, beyond almost every square in the class: a student taught one to one by a tutor, as Bloom reported in 1984. Later studies put the gain at about a third of a standard deviation.">
+<g class="c-class"><rect x="11.5" y="137.5" width="7" height="7"/><rect x="21.5" y="137.5" width="7" height="7"/><rect x="31.5" y="137.5" width="7" height="7"/><rect x="31.5" y="127.5" width="7" height="7"/><rect x="41.5" y="137.5" width="7" height="7"/><rect x="41.5" y="127.5" width="7" height="7"/><rect x="41.5" y="117.5" width="7" height="7"/><rect x="51.5" y="137.5" width="7" height="7"/><rect x="51.5" y="127.5" width="7" height="7"/><rect x="51.5" y="117.5" width="7" height="7"/><rect x="51.5" y="107.5" width="7" height="7"/><rect x="51.5" y="97.5" width="7" height="7"/><rect x="61.5" y="137.5" width="7" height="7"/><rect x="61.5" y="127.5" width="7" height="7"/><rect x="61.5" y="117.5" width="7" height="7"/><rect x="61.5" y="107.5" width="7" height="7"/><rect x="61.5" y="97.5" width="7" height="7"/><rect x="61.5" y="87.5" width="7" height="7"/><rect x="61.5" y="77.5" width="7" height="7"/><rect x="71.5" y="137.5" width="7" height="7"/><rect x="71.5" y="127.5" width="7" height="7"/><rect x="71.5" y="117.5" width="7" height="7"/><rect x="71.5" y="107.5" width="7" height="7"/><rect x="71.5" y="97.5" width="7" height="7"/><rect x="71.5" y="87.5" width="7" height="7"/><rect x="71.5" y="77.5" width="7" height="7"/><rect x="71.5" y="67.5" width="7" height="7"/><rect x="71.5" y="57.5" width="7" height="7"/><rect x="71.5" y="47.5" width="7" height="7"/><rect x="81.5" y="137.5" width="7" height="7"/><rect x="81.5" y="127.5" width="7" height="7"/><rect x="81.5" y="117.5" width="7" height="7"/><rect x="81.5" y="107.5" width="7" height="7"/><rect x="81.5" y="97.5" width="7" height="7"/><rect x="81.5" y="87.5" width="7" height="7"/><rect x="81.5" y="77.5" width="7" height="7"/><rect x="81.5" y="67.5" width="7" height="7"/><rect x="81.5" y="57.5" width="7" height="7"/><rect x="81.5" y="47.5" width="7" height="7"/><rect x="81.5" y="37.5" width="7" height="7"/><rect x="91.5" y="137.5" width="7" height="7"/><rect x="91.5" y="127.5" width="7" height="7"/><rect x="91.5" y="117.5" width="7" height="7"/><rect x="91.5" y="107.5" width="7" height="7"/><rect x="91.5" y="97.5" width="7" height="7"/><rect x="91.5" y="87.5" width="7" height="7"/><rect x="91.5" y="77.5" width="7" height="7"/><rect x="91.5" y="67.5" width="7" height="7"/><rect x="91.5" y="57.5" width="7" height="7"/><rect x="91.5" y="47.5" width="7" height="7"/><rect x="91.5" y="37.5" width="7" height="7"/><rect x="91.5" y="27.5" width="7" height="7"/><rect x="101.5" y="137.5" width="7" height="7"/><rect x="101.5" y="127.5" width="7" height="7"/><rect x="101.5" y="117.5" width="7" height="7"/><rect x="101.5" y="107.5" width="7" height="7"/><rect x="101.5" y="97.5" width="7" height="7"/><rect x="101.5" y="87.5" width="7" height="7"/><rect x="101.5" y="77.5" width="7" height="7"/><rect x="101.5" y="67.5" width="7" height="7"/><rect x="101.5" y="57.5" width="7" height="7"/><rect x="101.5" y="47.5" width="7" height="7"/><rect x="101.5" y="37.5" width="7" height="7"/><rect x="111.5" y="137.5" width="7" height="7"/><rect x="111.5" y="127.5" width="7" height="7"/><rect x="111.5" y="117.5" width="7" height="7"/><rect x="111.5" y="107.5" width="7" height="7"/><rect x="111.5" y="97.5" width="7" height="7"/><rect x="111.5" y="87.5" width="7" height="7"/><rect x="111.5" y="77.5" width="7" height="7"/><rect x="111.5" y="67.5" width="7" height="7"/><rect x="111.5" y="57.5" width="7" height="7"/><rect x="111.5" y="47.5" width="7" height="7"/><rect x="121.5" y="137.5" width="7" height="7"/><rect x="121.5" y="127.5" width="7" height="7"/><rect x="121.5" y="117.5" width="7" height="7"/><rect x="121.5" y="107.5" width="7" height="7"/><rect x="121.5" y="97.5" width="7" height="7"/><rect x="121.5" y="87.5" width="7" height="7"/><rect x="121.5" y="77.5" width="7" height="7"/><rect x="131.5" y="137.5" width="7" height="7"/><rect x="131.5" y="127.5" width="7" height="7"/><rect x="131.5" y="117.5" width="7" height="7"/><rect x="131.5" y="107.5" width="7" height="7"/><rect x="131.5" y="97.5" width="7" height="7"/><rect x="141.5" y="137.5" width="7" height="7"/><rect x="141.5" y="127.5" width="7" height="7"/><rect x="141.5" y="117.5" width="7" height="7"/><rect x="151.5" y="137.5" width="7" height="7"/><rect x="151.5" y="127.5" width="7" height="7"/><rect x="161.5" y="137.5" width="7" height="7"/><rect x="171.5" y="137.5" width="7" height="7"/></g>
+<line class="stem" x1="155" y1="47" x2="155" y2="123"/>
+<rect class="c-one" x="149.5" y="32" width="11" height="11"/>
+<line class="axis" x1="4" y1="147" x2="186" y2="147"/>
+</svg>
+</div>
+<div class="dims" aria-hidden="true">
+<div><span class="bar"><i></i><i></i></span><span class="dl">1984: two standard deviations</span></div>
+<div class="third"><span class="bar"><i></i><i></i></span><span class="dl">Later studies: about a third</span></div>
+</div>
+</figure>
+</div>
 </section>
 
-<section class="sec" aria-labelledby="h-why">
-<h2 class="eyebrow" id="h-why">Whatever the reason</h2>
-<ul class="facts">
+<section class="sec paper" aria-labelledby="h-four">
+<div class="wrap four-grid">
+<h2 class="h" id="h-four">Built around four things</h2>
+<ul class="around">
+<li><h3>Your goal</h3><p>What you want to learn, and why it matters now.</p></li>
+<li><h3>Your time</h3><p>The hours you really have each week, not the hours a course assumes.</p></li>
+<li><h3>Your budget</h3><p>What you can afford to spend on it.</p></li>
+<li><h3>Your starting point</h3><p>What you already know and what you have tried.</p></li>
+</ul>
+</div>
+</section>
+
+<section class="sec paper why" aria-labelledby="h-why">
+<div class="wrap">
+<h2 class="h" id="h-why">Whatever the reason</h2>
+<ul class="reasons">
 <li><h3>A curiosity</h3><p>Something you have wanted to understand for years.</p></li>
 <li><h3>A career move</h3><p>A skill your next role asks for.</p></li>
 <li><h3>A someday goal</h3><p>Important to you, but never urgent, so it waits.</p></li>
 <li><h3>A hard deadline</h3><p>A new job, an exam or a project that starts soon.</p></li>
 </ul>
+</div>
 </section>
 
-<section class="sec" aria-labelledby="h-how">
-<h2 class="eyebrow" id="h-how">How it works</h2>
+<section class="sec paper" aria-labelledby="h-how">
+<div class="wrap">
+<h2 class="h" id="h-how">How it works</h2>
 <ol class="steps">
 <li><span class="n">1</span><h3>Tell us</h3><p>Your goal, your hours each week and what you have already tried. Dhanesh replies by email.</p></li>
 <li><span class="n">2</span><h3>We build your course</h3><p>Lessons, videos and quizzes, ending in a final. Paced to the hours you gave us.</p></li>
 <li><span class="n">3</span><h3>Learn with a TA</h3><p>An AI teaching assistant answers your questions and points out what you have missed.</p></li>
 </ol>
-</section>
-
-<section class="sec idea" aria-labelledby="h-idea">
-<div>
-<p class="eyebrow">The idea behind it</p>
-<h2 id="h-idea">Why one person at a time</h2>
-</div>
-<div class="read">
-<p>In 1984, the education researcher Benjamin Bloom reported that students taught one to one by a tutor did two standard deviations better than students taught in a class.</p>
-<p>Later studies find a smaller gain, about a third of a standard deviation on average. That is still more than most education programs achieve.</p>
-<p>Those studies are mostly of school students, and most adults cannot hire a tutor. Oppikop is our attempt to build the next best thing with AI: a course made for you alone.</p>
 </div>
 </section>
 
-<section id="ask" class="sec ask" aria-labelledby="h-ask">
+<section id="ask" class="ask" aria-labelledby="h-ask">
+<div class="wrap ask-grid">
 <div class="ask-intro">
+<div class="crowd" aria-hidden="true"><span class="anchor"></span></div>
 <h2 id="h-ask">What do you want to learn?</h2>
 <p>Tell us your goal and how much time you have.</p>
 <p class="strong">Dhanesh reads every answer and replies himself. There is nothing to pay for on this page.</p>
 </div>
-<div class="formcol">
+<div class="card paper">
 <form id="ask-form" novalidate>
 <div class="row2">
 <div class="field"><label for="name">Your name (optional)</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200"></div>
@@ -238,14 +364,18 @@ form .btn{align-self:flex-start}
 <button id="again" class="link" type="button">Send another</button>
 </div>
 </div>
+</div>
 </section>
 
 </main>
 
 <footer class="foot">
+<div class="wrap">
 <p>© 2026 Oppikop LLC · College Station, Texas<br><a href="mailto:hello@oppikop.com">hello@oppikop.com</a></p>
 <p id="privacy">Privacy: your answers go to a private spreadsheet that only Dhanesh can open. Your email is used only to reply to you. Ask and we will delete your answers.</p>
+</div>
 </footer>
+</div>
 
 <script>
 // Paste your Google Apps Script web app address here. It ends in /exec.
@@ -305,6 +435,47 @@ const ENDPOINT = "";
     thanks.hidden = true;
     form.hidden = false;
     form.elements.goal.focus();
+  });
+})();
+</script>
+<script>
+// The fields of squares (the opening and the close). Decoration only: each is drawn to fit its box, around its .anchor.
+// Every square starts the same size, as a class; its own size and brightness depend on how far it is from the one.
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var fields = document.querySelectorAll(".crowd");
+  if (!fields.length || !document.createElementNS) return;
+
+  function draw(field, animate) {
+    var anchor = field.querySelector(".anchor");
+    var svg = field.querySelector("svg") || field.appendChild(document.createElementNS(NS, "svg"));
+    var w = field.clientWidth, h = field.clientHeight;
+    var css = getComputedStyle(field);
+    var p = parseFloat(css.getPropertyValue("--p")) || 32, spread = parseFloat(css.getPropertyValue("--spread")) || 1;
+    var ox = anchor.offsetLeft + anchor.offsetWidth / 2, oy = anchor.offsetTop + anchor.offsetHeight / 2;
+    var u = p * 0.3, rects = "", one = "";
+    for (var j = -Math.ceil(oy / p); j <= Math.ceil((h - oy) / p); j++) {
+      for (var i = -Math.ceil(ox / p); i <= Math.ceil((w - ox) / p); i++) {
+        var d = Math.sqrt(i * i + j * j);
+        var side = d ? 0.14 + 0.52 * Math.exp(-Math.pow(d / (5.2 * spread), 2)) : 0.94;
+        var tone = d ? 0.1 + 0.42 * Math.exp(-Math.pow(d / (5.6 * spread), 2)) : 1;
+        var r = "<rect" + (d ? "" : ' class="one"') + ' x="' + (ox + i * p - u / 2).toFixed(1) + '" y="' + (oy + j * p - u / 2).toFixed(1) +
+          '" width="' + u.toFixed(1) + '" height="' + u.toFixed(1) + '" style="--s:' + (side / 0.3).toFixed(3) + ";--o:" + tone.toFixed(3) +
+          ";--dl:" + (0.3 + d * 0.05).toFixed(2) + 's"/>';
+        if (d) rects += r; else one = r;
+      }
+    }
+    svg.setAttribute("width", w); svg.setAttribute("height", h);
+    svg.innerHTML = rects + one;
+    field.classList.add("on");
+    field.classList.toggle("go", !!animate);
+  }
+
+  Array.prototype.forEach.call(fields, function (f, n) { draw(f, n === 0); });
+  var timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { Array.prototype.forEach.call(fields, function (f) { draw(f, false); }); }, 150);
   });
 })();
 </script>
