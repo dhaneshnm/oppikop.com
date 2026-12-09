@@ -64,10 +64,14 @@ main{overflow-wrap:anywhere}
 .h{margin:0;font:600 clamp(32px,4.2vw,56px)/1.04 var(--read);letter-spacing:-.02em;text-wrap:balance}
 .note{margin:0;color:var(--muted);font-size:14px}
 
-.topbar{border-bottom:1px solid var(--hair);padding:10px 16px;display:flex;align-items:center;gap:16px}
-.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
+.topbar{padding:26px 16px;display:flex;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:none}
+/* The name. Its O is the app's icon: a square eye, the red pupil glancing up and right. */
+.word{display:inline-flex;align-items:baseline;gap:3px;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
+.eye{position:relative;box-sizing:border-box;width:24px;height:24px;border:6px solid}
+.eye::after{content:"";position:absolute;left:4px;top:2px;width:6px;height:6px;background:var(--accent)}
 .actions{margin-left:auto;font-size:13px}
-.actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:600;text-decoration:none}
+.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid;color:var(--fg);font-weight:600;text-decoration:none}
 .actions a:hover{color:var(--accent)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin:0;padding:0 24px;border:0;border-radius:0;background:var(--fg);color:var(--bg);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
@@ -218,7 +222,7 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 }
 @media (min-width:900px){
   /* Copy on the left; the class fills the right, from the copy's edge to the edge of the window, and runs off it. */
-  .hero{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,46rem) minmax(0,22rem) minmax(16px,1fr);min-height:clamp(620px,calc(100vh - 65px),860px);min-height:clamp(620px,calc(100svh - 65px),860px)}
+  .hero{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,46rem) minmax(0,22rem) minmax(16px,1fr);min-height:clamp(620px,calc(100vh - 96px),860px);min-height:clamp(620px,calc(100svh - 96px),860px)}
   .hero-copy{grid-column:2;grid-row:1;align-self:center;padding:72px 0 96px;container-type:inline-size}
   .hero .crowd{grid-column:3 / -1;grid-row:1;--p:40px;height:auto;margin-left:20px}
   .hero .anchor{left:calc(var(--p)*5.5);top:46%}
@@ -243,7 +247,7 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 <body>
 <div class="ink">
 <header class="topbar">
-<a class="brand" href="#top">Oppikop</a>
+<a class="brand" href="#top" aria-label="Oppikop"><span class="word" aria-hidden="true"><span class="eye"></span>ppikop</span></a>
 <nav class="actions"><a href="https://app.oppikop.com/">Sign in</a></nav>
 </header>
 
