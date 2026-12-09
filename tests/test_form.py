@@ -1,5 +1,7 @@
 # test_form.py SITE_DIR OUT_DIR
 # Tests the landing page form against a stand-in for the Apps Script web app.
+# What the page sends is then given to the real apps-script/Code.gs, run in the browser
+# against a stand-in spreadsheet, to check the row it would write.
 # Exits non-zero if any check fails, so CI blocks the deploy.
 import json, os, re, sys, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer, SimpleHTTPRequestHandler
@@ -48,8 +50,57 @@ web = HTTPServer(("127.0.0.1", 8766), partial(Quiet, directory=str(pages)))
 for s in (api, web):
     threading.Thread(target=s.serve_forever, daemon=True).start()
 
+# Stand-ins for the Google services Code.gs calls. A tab is a list of rows; '' is an empty cell.
+GS_STUBS = """
+var tabs = {}, mails = [];
+function Tab(rows) { this.rows = rows; }
+Tab.prototype = {
+  appendRow: function (r) { this.rows.push(r.slice()); },
+  setFrozenRows: function () {},
+  getLastColumn: function () {
+    return this.rows.reduce(function (m, r) { for (var i = r.length; i > m; i--) if (r[i - 1] !== '') return i; return m; }, 0);
+  },
+  getRange: function (row, col, nr, nc) {
+    var rows = this.rows;
+    return {
+      getValues: function () {
+        var out = [];
+        for (var i = 0; i < nr; i++) { out.push([]); for (var j = 0; j < nc; j++) { var v = (rows[row - 1 + i] || [])[col - 1 + j]; out[i].push(v == null ? '' : v); } }
+        return out;
+      },
+      setValues: function (v) {
+        v.forEach(function (vals, i) {
+          var r = rows[row - 1 + i] = rows[row - 1 + i] || [];
+          while (r.length < col - 1) r.push('');
+          vals.forEach(function (x, j) { r[col - 1 + j] = x; });
+        });
+      }
+    };
+  }
+};
+var book = { getSheetByName: function (n) { return tabs[n] || null; }, insertSheet: function (n) { return (tabs[n] = new Tab([])); }, getUrl: function () { return 'sheet'; } };
+var SpreadsheetApp = { getActiveSpreadsheet: function () { return book; } };
+var LockService = { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
+var MailApp = { sendEmail: function (to, subject, body) { mails.push(body); } };
+var Session = { getEffectiveUser: function () { return { getEmail: function () { return 'owner'; } }; } };
+var ContentService = { MimeType: { JSON: 'json' }, createTextOutput: function (t) { return { setMimeType: function () { return JSON.parse(t); } }; } };
+// Gives one answer to Code.gs. Returns its reply, the tab as text, and the last notification email.
+function save(answer, startRows) {
+  if (startRows) tabs[SHEET_NAME] = new Tab(startRows);
+  var reply = doPost({ parameter: answer }), tab = tabs[SHEET_NAME];
+  return { reply: reply, rows: tab ? tab.rows.map(function (r) { return r.map(String); }) : [], mail: mails[mails.length - 1] || '' };
+}
+"""
+OLD_HEAD = ["Received", "Name", "Email", "Wants to learn, and why now", "Hours a week", "Already tried", "Source",
+            "Project", "Unavoidable", "Looked", "Lacking", "PULL score", "Replied on", "Notes"]
+OLD_ROW = ["2026-12-06", "Old Row", "old@example.com", "Golf, because of a trip in May", "2 to 4 hours", "A few lessons", "direct",
+           "1", "1", "1", "0", "3", "2026-12-07", "keep me"]
+def by_header(rows, n=-1):
+    return dict(zip(rows[0], rows[n])) if rows else {}
+
 results = []
 def check(name, ok, detail=""):
+    ok = bool(ok)
     results.append((name, ok, detail)); print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))
 
 # Static checks on the page source
@@ -61,14 +112,22 @@ refs = re.findall(r'url\("([^"]+)"\)|href="([^"#:]+)"', html)
 missing = [r for pair in refs for r in pair if r and not (site / r).is_file()]
 check("every local file the page links exists", not missing, ", ".join(missing))
 check("fonts are self-hosted, as in the app", "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html)
+check("no em dashes in the page", "\u2014" not in html)
+check("no script is loaded from a file or another site", not re.search(r"<script[^>]*\ssrc=", html))
+order = re.findall(r'<section[^>]*?(?:id="(top|ask)"|aria-labelledby="(h-how|h-four|h-why|h-idea)")', html)
+check("sections run: opening, steps, four things, reasons, idea, form", [a or b for a, b in order] == ["top", "h-how", "h-four", "h-why", "h-idea", "ask"], str(order))
 
-def fill(page, name="Ada Test", email="ada@example.com", goal="=SUM(A1) Spanish for a trip", hours="2 to 4 hours", tried="Duolingo for two weeks"):
-    page.fill("#name", name); page.fill("#email", email); page.fill("#goal", goal)
-    page.select_option("#hours", hours); page.fill("#tried", tried)
+def fill(page, name="Ada Test", email="ada@example.com", goal="=SUM(A1) Spanish for a trip", why_now="A trip in March",
+         tried="Duolingo for two weeks", blocker="Lost the habit after a busy week", hours="2 to 4 hours"):
+    page.fill("#name", name); page.fill("#email", email); page.fill("#goal", goal); page.fill("#why_now", why_now)
+    page.fill("#tried", tried); page.fill("#blocker", blocker); page.select_option("#hours", hours)
 
 proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 with sync_playwright() as p:
     b = p.chromium.launch(proxy={"server": proxy, "bypass": "127.0.0.1,localhost"} if proxy else None)
+
+    gs = b.new_page()
+    gs.add_script_tag(content=GS_STUBS + (Path(__file__).resolve().parent.parent / "apps-script" / "Code.gs").read_text())
 
     pg = b.new_page(viewport={"width": 1440, "height": 900})
     pg.goto("http://127.0.0.1:8766/unconnected.html"); fill(pg); pg.click("form .btn"); pg.wait_for_timeout(300)
@@ -76,13 +135,36 @@ with sync_playwright() as p:
     pg.close()
 
     pg = b.new_page(viewport={"width": 1440, "height": 900})
+    asked = []; pg.on("request", lambda r: asked.append(r.url))
     pg.goto("http://127.0.0.1:8766/unconnected.html"); pg.wait_for_load_state("networkidle")
     faces = pg.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/\"/g, '') + ' ' + f.weight))")
     check("Archivo and Newsreader load", {"Archivo 400", "Archivo 600", "Newsreader 400", "Newsreader 600"} <= set(faces), ", ".join(faces))
+    away = [u for u in asked if not u.startswith("http://127.0.0.1:8766/")]
+    check("the page asks for nothing from another site", not away, ", ".join(away))
+
+    fields = pg.evaluate("""[...document.getElementById('ask-form').elements].filter(e => e.name).map(e => [e.name,
+        e.type === 'hidden' ? '' : document.querySelector('label[for="' + e.id + '"]').textContent, e.required, e.placeholder || ''])""")
+    want = [["name", "Your name (optional)", False, ""], ["email", "Email", True, ""],
+            ["goal", "What do you want to learn?", True, "Anything counts. Work, a hobby, a language, an exam."],
+            ["why_now", "What made you look into this now? (optional)", False, ""],
+            ["tried", "What have you already tried? (optional)", False, "Courses, books, videos, a tutor, nothing yet."],
+            ["blocker", "What got in the way? (optional)", False, ""],
+            ["hours", "How many hours a week can you give it? (optional)", False, ""],
+            ["source", "", False, ""], ["website", "Leave this empty", False, ""]]
+    check("form asks one question per PULL letter, in order, and only email and goal are required", fields == want, json.dumps(fields))
+    check("the why-now question has its helper line", pg.evaluate("document.getElementById(document.getElementById('why_now').getAttribute('aria-describedby')).textContent") == "Leave it blank if nothing did.")
+
+    pg.focus("#name"); stops = []
+    for _ in range(7):
+        pg.keyboard.press("Tab"); stops.append(pg.evaluate("document.activeElement.id || document.activeElement.type"))
+    trap = pg.evaluate("""(() => { const e = document.getElementById('website'), r = e.getBoundingClientRect();
+        return { off: r.right < 0, unread: !!e.closest('[aria-hidden="true"]') }; })()""")
+    check("bot trap is off screen, hidden from screen readers and skipped by the Tab key",
+          trap["off"] and trap["unread"] and stops == ["email", "goal", "why_now", "tried", "blocker", "hours", "submit"], json.dumps([trap, stops]))
     pg.close()
 
     pg = b.new_page(viewport={"width": 1440, "height": 900})
-    pg.goto("http://127.0.0.1:8766/connected.html?src=linkedin-dm"); pg.wait_for_load_state("networkidle")
+    pg.goto("http://127.0.0.1:8766/connected.html?src=li-batch1"); pg.wait_for_load_state("networkidle")
     check("thank-you screen is hidden before sending", not pg.is_visible("#thanks"))
     pg.click("form .btn"); pg.wait_for_timeout(300)
     check("empty form is blocked by required fields", len(received) == 0)
@@ -91,12 +173,22 @@ with sync_playwright() as p:
     pg.click(".aside .btn"); pg.wait_for_timeout(1500)
     pos = pg.evaluate("[document.getElementById('ask-form').getBoundingClientRect().top, window.innerHeight, window.scrollY]")
     check("hero button scrolls to the form", 0 <= pos[0] < pos[1] - 300 and pos[2] > 0, str(pos))
+    pg.click(".brand"); pg.wait_for_timeout(1500)
+    top = pg.evaluate("document.getElementById('top').getBoundingClientRect().top")
+    check("logo scrolls back to the opening", abs(top) < 2, str(top))
 
     fill(pg); pg.click("form .btn"); pg.wait_for_selector("#thanks:not([hidden])", timeout=5000)
     r = received[-1] if received else {}
     check("success shows the thank-you screen", pg.is_visible("#thanks") and not pg.is_visible("#ask-form"))
-    check("all fields arrive", r.get("name") == "Ada Test" and r.get("email") == "ada@example.com" and r.get("goal", "").startswith("=SUM") and r.get("hours") == "2 to 4 hours" and r.get("tried") == "Duolingo for two weeks", json.dumps(r))
-    check("source tag comes from ?src=", r.get("source") == "linkedin-dm", r.get("source", ""))
+    check("all fields arrive", r.get("name") == "Ada Test" and r.get("email") == "ada@example.com" and r.get("goal", "").startswith("=SUM") and r.get("why_now") == "A trip in March"
+          and r.get("tried") == "Duolingo for two weeks" and r.get("blocker") == "Lost the habit after a busy week" and r.get("hours") == "2 to 4 hours", json.dumps(r))
+    check("source tag comes from ?src=", r.get("source") == "li-batch1", r.get("source", ""))
+    saved = gs.evaluate("a => save(a)", r); row = by_header(saved["rows"])
+    full = {"Name": "Ada Test", "Email": "ada@example.com", "Wants to learn": "'=SUM(A1) Spanish for a trip", "Hours a week": "2 to 4 hours", "Already tried": "Duolingo for two weeks",
+            "Source": "li-batch1", "Why now": "A trip in March", "Got in the way": "Lost the habit after a busy week"}
+    check("script: a full answer lands as one row with every answer column filled", saved["reply"] == {"ok": True} and len(saved["rows"]) == 2 and len(saved["rows"][0]) == 16
+          and saved["rows"][0][-2:] == ["Why now", "Got in the way"] and all(row.get(k) == v for k, v in full.items()) and row.get("Received"), json.dumps(saved["rows"]))
+    check("script: the notification email carries the two new answers", "Why now: A trip in March" in saved["mail"] and "Got in the way: Lost the habit after a busy week" in saved["mail"])
     check("bot trap field arrives empty", r.get("website") == "")
     check("focus moves to the thank-you heading", pg.evaluate("document.activeElement.textContent") == "Thank you.")
 
@@ -108,16 +200,30 @@ with sync_playwright() as p:
     pg.goto("http://127.0.0.1:8766/connected.html"); pg.wait_for_load_state("networkidle")
     pg.fill("#email", "bo@example.com"); pg.fill("#goal", "Statistics"); pg.click("form .btn")
     pg.wait_for_selector("#thanks:not([hidden])", timeout=5000)
-    check("optional fields can be left blank", received[-1].get("hours") == "" and received[-1].get("name") == "")
+    r = received[-1]
+    check("optional fields can be left blank", r.get("hours") == "" and r.get("name") == "" and r.get("why_now") == "" and r.get("blocker") == "" and r.get("tried") == "")
+    saved = gs.evaluate("a => save(a)", r); row = by_header(saved["rows"])
+    check("script: blank new answers land as two empty cells", len(saved["rows"]) == 3 and row.get("Wants to learn") == "Statistics" and row.get("Why now") == "" and row.get("Got in the way") == ""
+          and row.get("Source") == "direct", json.dumps(saved["rows"][-1]))
+
+    pg.click("#again"); fill(pg); pg.evaluate("document.getElementById('website').value = 'https://spam.example'")
+    pg.click("form .btn"); pg.wait_for_selector("#thanks:not([hidden])", timeout=5000)
+    saved = gs.evaluate("a => save(a)", received[-1])
+    check("script: an answer with the bot trap filled is dropped", received[-1].get("website") == "https://spam.example" and saved["reply"] == {"ok": True} and len(saved["rows"]) == 3, str(len(saved["rows"])))
+
+    saved = gs.evaluate("([a, rows]) => save(a, rows)", [received[0], [OLD_HEAD, OLD_ROW]]); row = by_header(saved["rows"])
+    check("script: on an older tab the two new columns go at the end and old rows do not move", saved["rows"][0] == OLD_HEAD + ["Why now", "Got in the way"] and saved["rows"][1] == OLD_ROW
+          and len(saved["rows"]) == 3 and row.get("Why now") == "A trip in March" and row.get("Got in the way") == "Lost the habit after a busy week"
+          and row.get("Wants to learn, and why now", "").endswith("Spanish for a trip") and row.get("Notes") == "", json.dumps(saved["rows"]))
     pg.close()
 
     mode["v"] = "fail"
-    pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    pg = b.new_page(viewport={"width": 375, "height": 812}, device_scale_factor=2)
     pg.goto("http://127.0.0.1:8766/connected.html"); pg.wait_for_load_state("networkidle")
     fill(pg); pg.click("form .btn"); pg.wait_for_function("document.getElementById('status').textContent.length > 0", timeout=5000)
     check("server error shows a message and keeps the answer", "was not sent" in pg.inner_text("#status") and pg.input_value("#goal").startswith("=SUM") and not pg.is_disabled("form .btn"))
     check("source falls back to direct", received[-1].get("source") == "direct", received[-1].get("source", ""))
-    check("no sideways scroll on a phone", pg.evaluate("document.documentElement.scrollWidth") <= 390)
+    check("no sideways scroll on a phone, 375 wide", pg.evaluate("document.documentElement.scrollWidth") <= 375)
     pg.close()
 
     api.shutdown(); api.server_close()
@@ -127,8 +233,8 @@ with sync_playwright() as p:
     check("unreachable server shows a message", "was not sent" in pg.inner_text("#status"))
     pg.close()
 
-    for name, vp, scheme in [("desktop", {"width": 1440, "height": 900}, "light"), ("phone", {"width": 390, "height": 844}, "light"),
-                             ("desktop-dark", {"width": 1440, "height": 900}, "dark"), ("phone-dark", {"width": 390, "height": 844}, "dark")]:
+    for name, vp, scheme in [("desktop", {"width": 1440, "height": 900}, "light"), ("phone", {"width": 375, "height": 812}, "light"),
+                             ("desktop-dark", {"width": 1440, "height": 900}, "dark"), ("phone-dark", {"width": 375, "height": 812}, "dark")]:
         pg = b.new_page(viewport=vp, device_scale_factor=2, color_scheme=scheme)
         pg.goto("http://127.0.0.1:8766/unconnected.html"); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(500)
         pg.screenshot(path=str(out / f"{name}.png"), full_page=True)

@@ -10,11 +10,16 @@ const SHEET_NAME = 'Landing page answers';
 const NOTIFY = true; // email yourself each time someone answers; set to false to turn off
 
 // If you deployed the Dec 5 version and its "Landing page answers" tab already exists,
-// rename or delete that tab first. This version adds an "Hours a week" column.
+// rename or delete that tab first. That version had no "Hours a week" column.
 const HEADERS = [
-  'Received', 'Name', 'Email', 'Wants to learn, and why now', 'Hours a week', 'Already tried', 'Source',
+  'Received', 'Name', 'Email', 'Wants to learn', 'Hours a week', 'Already tried', 'Source',
   'Project', 'Unavoidable', 'Looked', 'Lacking', 'PULL score', 'Replied on', 'Notes'
 ];
+// Added 2026-12-08, one column per form question. They go after the last column, never in the middle,
+// so rows already in the sheet do not shift. On a tab made before that date the script adds these two
+// headers the first time an answer arrives. Its fourth header still reads "Wants to learn, and why now",
+// which is right for the old rows. Rename that cell by hand if you want.
+const ADDED = ['Why now', 'Got in the way'];
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
@@ -27,6 +32,8 @@ function doPost(e) {
   const name = clean_(p.name, 200);
   const hours = clean_(p.hours, 50);
   const tried = clean_(p.tried, 4000);
+  const whyNow = clean_(p.why_now, 4000);
+  const blocker = clean_(p.blocker, 4000);
   const source = clean_(p.source, 100);
 
   const lock = LockService.getScriptLock();
@@ -36,10 +43,14 @@ function doPost(e) {
     let sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) {
       sheet = ss.insertSheet(SHEET_NAME);
-      sheet.appendRow(HEADERS);
+      sheet.appendRow(HEADERS.concat(ADDED));
       sheet.setFrozenRows(1);
     }
-    sheet.appendRow([new Date(), name, email, goal, hours, tried, source, '', '', '', '', '', '', '']);
+    const at = addedColumn_(sheet);
+    const row = [new Date(), name, email, goal, hours, tried, source];
+    while (row.length < at - 1) row.push('');
+    row.push(whyNow, blocker);
+    sheet.appendRow(row);
   } finally {
     lock.releaseLock();
   }
@@ -49,14 +60,27 @@ function doPost(e) {
       Session.getEffectiveUser().getEmail(),
       'New Oppikop answer from ' + (name || email),
       'Wants to learn: ' + goal +
-      '\n\nHours a week: ' + (hours || '(blank)') +
+      '\n\nWhy now: ' + (whyNow || '(blank)') +
       '\n\nAlready tried: ' + (tried || '(blank)') +
+      '\n\nGot in the way: ' + (blocker || '(blank)') +
+      '\n\nHours a week: ' + (hours || '(blank)') +
       '\n\nEmail: ' + email +
       '\nSource: ' + source +
       '\n\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
     );
   }
   return reply_({ ok: true });
+}
+
+// Finds the "Why now" column (1 is column A). "Got in the way" is the one after it.
+// If the tab does not have them yet, adds both headers after its last column.
+function addedColumn_(sheet) {
+  const last = Math.max(sheet.getLastColumn(), 1);
+  const found = sheet.getRange(1, 1, 1, last).getValues()[0].indexOf(ADDED[0]);
+  if (found >= 0) return found + 1;
+  const at = Math.max(last, HEADERS.length) + 1;
+  sheet.getRange(1, at, 1, ADDED.length).setValues([ADDED]);
+  return at;
 }
 
 // Trims, caps the length, and stops a typed formula (=, +, -, @) from running in the sheet.

@@ -9,7 +9,7 @@ Landing page for Oppikop LLC.
 | `site/` | The published site: `index.html`, the app's icons (`icon.svg`, `icon.png`, `apple-touch-icon.png`, `favicon.ico`), `fonts/` (Archivo and Newsreader) and `og.png` (link preview image, 1200x630). Only this folder is deployed. |
 | `design/og-card.html` | Source of `og.png`. |
 | `apps-script/Code.gs` | Google Apps Script that saves each form answer as a row in the User Research Evidence Log. Not deployed by GitHub. It lives in the sheet. |
-| `tests/test_form.py` | Playwright tests for the form, run against a stand-in for the Apps Script web app. |
+| `tests/test_form.py` | Playwright tests for the form, run against a stand-in for the Apps Script web app. They also run `Code.gs` against a stand-in spreadsheet to check the row it would write. |
 | `.github/workflows/deploy.yml` | Runs the tests on every push. Deploys `site/` to GitHub Pages only if every check passes. |
 
 ## Look
@@ -33,13 +33,31 @@ with s() as p:
 3. Copy the web app address (it ends in `/exec`). Paste it into `const ENDPOINT = ""` near the bottom of `site/index.html`. Commit and push.
 4. Send one test answer from the live site. Check the row on the "Landing page answers" tab and the notification email. Delete the test row.
 
-If you change `Code.gs` later, deploy a new version in Apps Script, or the old code keeps running.
+If you change `Code.gs` later, deploy a new version in Apps Script, or the old code keeps running. When a change adds a form field, deploy the script first and the page second. An older script ignores fields it does not know, without an error.
+
+Each form question has its own column. New columns are only ever added after the last one, so rows already in the sheet do not shift. On a tab made before 2026-12-08 the script adds the "Why now" and "Got in the way" headers itself when the next answer arrives.
 
 While `ENDPOINT` is empty, the form refuses to send and asks visitors to email hello@oppikop.com. CI prints a warning about it but still deploys.
 
 ## Tagging links
 
-Add `?src=` to links you send, for example `https://oppikop.com/?src=linkedin-dm`. The tag lands in the Source column.
+The Source column says where each answer came from. The page fills it when it loads (`setSource` in `site/index.html`), in this order:
+
+1. The `src` tag in the link, if there is one.
+2. Otherwise the address of the page the visitor came from, if the browser gives one.
+3. Otherwise `direct`.
+
+The value is cut to 100 characters.
+
+Link format: `https://oppikop.com/?src=TAG`
+
+| Tag | Use it for | Link |
+|---|---|---|
+| `li-batch1` | The December 2026 LinkedIn batch | `https://oppikop.com/?src=li-batch1` |
+| `li-profile` | The link on the LinkedIn profile | `https://oppikop.com/?src=li-profile` |
+| none | Nothing to add. An answer from a typed or bookmarked address shows `direct`. | `https://oppikop.com/` |
+
+One short tag per campaign, in lowercase letters, digits and hyphens. A tag names a campaign only. Never put a person's name, email or any other personal detail in a link.
 
 ## Running the tests locally
 
