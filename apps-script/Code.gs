@@ -16,10 +16,10 @@ const HEADERS = [
   'Project', 'Unavoidable', 'Looked', 'Lacking', 'PULL score', 'Replied on', 'Notes'
 ];
 // Added 2026-12-08, one column per form question. They go after the last column, never in the middle,
-// so rows already in the sheet do not shift. On a tab made before that date the script adds these two
-// headers the first time an answer arrives. Its fourth header still reads "Wants to learn, and why now",
-// which is right for the old rows. Rename that cell by hand if you want.
-const ADDED = ['Why now', 'Got in the way'];
+// so rows already in the sheet do not shift. On a tab that lacks any of these headers the script adds
+// it the first time an answer arrives. A tab made before that date still has "Wants to learn, and why now"
+// as its fourth header, which is right for the old rows. Rename that cell by hand if you want.
+const ADDED = ['Why now', 'Got in the way', 'Suggested price'];
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
@@ -34,6 +34,7 @@ function doPost(e) {
   const tried = clean_(p.tried, 4000);
   const whyNow = clean_(p.why_now, 4000);
   const blocker = clean_(p.blocker, 4000);
+  const budget = clean_(p.budget, 100);
   const source = clean_(p.source, 100);
 
   const lock = LockService.getScriptLock();
@@ -46,10 +47,12 @@ function doPost(e) {
       sheet.appendRow(HEADERS.concat(ADDED));
       sheet.setFrozenRows(1);
     }
-    const at = addedColumn_(sheet);
     const row = [new Date(), name, email, goal, hours, tried, source];
-    while (row.length < at - 1) row.push('');
-    row.push(whyNow, blocker);
+    const added = [whyNow, blocker, budget];
+    addedColumns_(sheet).forEach(function (column, i) {
+      while (row.length < column) row.push('');
+      row[column - 1] = added[i];
+    });
     sheet.appendRow(row);
   } finally {
     lock.releaseLock();
@@ -64,6 +67,7 @@ function doPost(e) {
       '\n\nAlready tried: ' + (tried || '(blank)') +
       '\n\nGot in the way: ' + (blocker || '(blank)') +
       '\n\nHours a week: ' + (hours || '(blank)') +
+      '\n\nSuggested price: ' + (budget || '(blank)') +
       '\n\nEmail: ' + email +
       '\nSource: ' + source +
       '\n\n' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
@@ -72,15 +76,19 @@ function doPost(e) {
   return reply_({ ok: true });
 }
 
-// Finds the "Why now" column (1 is column A). "Got in the way" is the one after it.
-// If the tab does not have them yet, adds both headers after its last column.
-function addedColumn_(sheet) {
-  const last = Math.max(sheet.getLastColumn(), 1);
-  const found = sheet.getRange(1, 1, 1, last).getValues()[0].indexOf(ADDED[0]);
-  if (found >= 0) return found + 1;
-  const at = Math.max(last, HEADERS.length) + 1;
-  sheet.getRange(1, at, 1, ADDED.length).setValues([ADDED]);
-  return at;
+// Finds the column of each ADDED header (1 is column A), in the order of ADDED.
+// A header the tab does not have yet is added after its last column.
+function addedColumns_(sheet) {
+  let last = Math.max(sheet.getLastColumn(), 1);
+  const head = sheet.getRange(1, 1, 1, last).getValues()[0];
+  last = Math.max(last, HEADERS.length);
+  return ADDED.map(function (header) {
+    const found = head.indexOf(header);
+    if (found >= 0) return found + 1;
+    last += 1;
+    sheet.getRange(1, last).setValue(header);
+    return last;
+  });
 }
 
 // Trims, caps the length, and stops a typed formula (=, +, -, @) from running in the sheet.

@@ -35,7 +35,7 @@ with s() as p:
 
 If you change `Code.gs` later, deploy a new version in Apps Script, or the old code keeps running. When a change adds a form field, deploy the script first and the page second. An older script ignores fields it does not know, without an error.
 
-Each form question has its own column. New columns are only ever added after the last one, so rows already in the sheet do not shift. On a tab made before 2026-12-08 the script adds the "Why now" and "Got in the way" headers itself when the next answer arrives.
+Each form question has its own column. New columns are only ever added after the last one, so rows already in the sheet do not shift. The script adds any header the tab lacks ("Why now", "Got in the way", "Suggested price") itself when the next answer arrives.
 
 While `ENDPOINT` is empty, the form refuses to send and asks visitors to email hello@oppikop.com. CI prints a warning about it but still deploys.
 
