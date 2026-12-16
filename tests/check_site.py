@@ -118,5 +118,14 @@ check("every link and file of this site that a page names is there",
        and not target_exists(v)]
       + [f"{c.name}: {u}" for c in sorted(site.glob("*.css")) for u in re.findall(r'url\("([^"]+)"\)', c.read_text()) if not (site / u).is_file()])
 
+# The logo draws its O as a square eye. Its name, and its text when read or copied, stay whole.
+def logo_problems(page):
+    logos = [t for t in page.all("a") if "brand" in t["attrs"].get("class", "").split()]
+    if len(logos) != 1:
+        return [f"{page.name}: {len(logos)} logo links, not one"]
+    name, text = logos[0]["attrs"].get("aria-label", ""), logos[0]["text"].strip()
+    return [f"{page.name}: {what} is \"{got}\"" for what, got in (("name", name), ("text", text)) if got != "Oppikop"]
+check("the logo link is named Oppikop on every page", [x for p in pages for x in logo_problems(p)])
+
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
