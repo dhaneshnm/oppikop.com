@@ -82,5 +82,18 @@ check("the pilot terms line names US dollars and 7 days, and links to the terms 
       [f"no {w}" for w in ("US dollars", "7 days") if w not in pilot[0]["text"]]
       + [f"no link to {h}" for h in ("/terms", "/refund") if h not in pilot[0]["links"]])
 
+# The policy pages. GitHub Pages serves /refund from refund.html.
+UPDATED = r"Last updated: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b"
+def policy_page(name, *words):
+    """What is wrong with one policy page: it is missing, or lacks one of the words or a date."""
+    page = next((p for p in pages if p.name == f"{name}.html"), None)
+    if not page:
+        return [f"no {name}.html"]
+    main = " ".join(t["text"] for t in page.all("main"))
+    return [f"no {w}" for w in words if w not in main] + ([] if re.search(UPDATED, main) else ["no Last updated date"])
+
+check("the refund page is there, with the company, the contact, 7 days and a date",
+      policy_page("refund", "Oppikop LLC", "hello@oppikop.com", "7 days"))
+
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)

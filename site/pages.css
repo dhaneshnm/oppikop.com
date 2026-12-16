@@ -1,0 +1,59 @@
+/* The text pages: refund, terms, privacy and 404. index.html keeps its own styles inside it.
+   The fonts, tokens, header and footer here are copies of the ones there: change both together. */
+@font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo/archivo-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("fonts/newsreader/newsreader-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+
+:root,.paper{
+  --bg:#f4f3f3;--fg:#1d1b1b;--muted:#5d5a5a;--hair:#d9d6d6;--accent:#c8191b;color-scheme:light;
+}
+:root{
+  --ink:#1d1b1b;
+  --body:"Archivo",Helvetica,Arial,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
+}
+.ink{
+  --bg:var(--ink);--fg:#ecebeb;--muted:#aeaaaa;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark;
+  background:var(--bg);color:var(--fg);
+}
+@media (prefers-color-scheme:dark){
+  :root,.paper{--bg:#161515;--fg:#ecebeb;--muted:#aeaaaa;--hair:#3a3737;--accent:#ff4d4d;color-scheme:dark}
+  :root{--ink:#000000}
+}
+.paper{background:var(--bg);color:var(--fg)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.6 var(--body)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+main{overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+.topbar{padding:26px 16px;display:flex;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:none}
+.word{white-space:nowrap;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
+.eye{display:inline-block;position:relative;box-sizing:border-box;width:24px;height:24px;margin-right:3px;border:6px solid;overflow:hidden;text-indent:100%}
+.eye::after{content:"";position:absolute;left:4px;top:2px;width:6px;height:6px;background:var(--accent)}
+.actions{margin-left:auto;font-size:13px}
+.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid;color:var(--fg);font-weight:600;text-decoration:none}
+.actions a:hover{color:var(--accent)}
+
+/* One column of reading, on the home page's left edge. */
+.text{padding:52px 0 64px;min-height:60vh}
+.text .wrap>*{max-width:38em}
+.text h1{margin:0 0 14px;font:600 clamp(36px,5vw,60px)/1.04 var(--read);letter-spacing:-.022em;text-wrap:balance}
+.text h2{margin:38px 0 8px;font:600 26px/1.15 var(--read);letter-spacing:-.012em;text-wrap:balance}
+.text p{margin:0 0 12px;font-size:17px}
+.text ul{margin:0 0 12px;padding-left:20px;font-size:17px}
+.text li{margin-bottom:8px}
+.text .note{margin-bottom:24px;color:var(--muted);font-size:14px}
+
+.foot{border-top:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.foot .wrap{padding-top:16px;padding-bottom:40px;display:grid;gap:10px}
+.foot p{margin:0;max-width:60ch}
+.foot a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:600}
+
+@media (min-width:760px){
+  .text{padding:88px 0 112px}
+  .text h2{font-size:30px}
+}
