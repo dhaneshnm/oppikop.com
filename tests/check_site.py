@@ -127,5 +127,7 @@ def logo_problems(page):
     return [f"{page.name}: {what} is \"{got}\"" for what, got in (("name", name), ("text", text)) if got != "Oppikop"]
 check("the logo link is named Oppikop on every page", [x for p in pages for x in logo_problems(p)])
 
+check("no em dashes on any page", [f"{p.name}: {p.text.count(chr(0x2014))}" for p in pages if chr(0x2014) in p.text])
+
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
