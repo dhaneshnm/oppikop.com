@@ -66,9 +66,11 @@ main{overflow-wrap:anywhere}
 
 .topbar{padding:26px 16px;display:flex;align-items:center;gap:16px}
 .brand{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);text-decoration:none}
-/* The name. Its O is the app's icon: a square eye, the red pupil glancing up and right. */
-.word{display:inline-flex;align-items:baseline;gap:3px;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
-.eye{position:relative;box-sizing:border-box;width:24px;height:24px;border:6px solid}
+/* The name. Its O is the app's icon: a square eye, the red pupil glancing up and right.
+   A real letter O sits inside the eye, pushed out of view, so the name reads and copies as "Oppikop".
+   Inline, not flex: flex would split the text into "O" and "ppikop" on two lines. */
+.word{white-space:nowrap;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
+.eye{display:inline-block;position:relative;box-sizing:border-box;width:24px;height:24px;margin-right:3px;border:6px solid;overflow:hidden;text-indent:100%}
 .eye::after{content:"";position:absolute;left:4px;top:2px;width:6px;height:6px;background:var(--accent)}
 .actions{margin-left:auto;font-size:13px}
 .actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid;color:var(--fg);font-weight:600;text-decoration:none}
@@ -247,7 +249,7 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 <body>
 <div class="ink">
 <header class="topbar">
-<a class="brand" href="#top" aria-label="Oppikop"><span class="word" aria-hidden="true"><span class="eye"></span>ppikop</span></a>
+<a class="brand" href="#top" aria-label="Oppikop"><span class="word" aria-hidden="true"><span class="eye">O</span>ppikop</span></a>
 <nav class="actions"><a href="https://app.oppikop.com/">Sign in</a></nav>
 </header>
 
