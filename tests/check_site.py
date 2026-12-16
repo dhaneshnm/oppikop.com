@@ -101,6 +101,8 @@ check("the terms page is there, with the company, the contact, US dollars and a 
 check("no heading on the terms page is about ownership",
       [t["text"] for p in pages if p.name == "terms.html" for t in p.tags if re.fullmatch("h[1-6]", t["tag"])
        and re.search("ownership|intellectual property", t["text"], re.I)])
+check("the privacy page is there, with the company, the contact, Stripe and a date",
+      policy_page("privacy", "Oppikop LLC", "hello@oppikop.com", "Stripe"))
 
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
