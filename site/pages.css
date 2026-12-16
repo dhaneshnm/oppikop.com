@@ -49,9 +49,10 @@ main{overflow-wrap:anywhere}
 .text .note{margin-bottom:24px;color:var(--muted);font-size:14px}
 
 .foot{border-top:1px solid var(--hair);font-size:13px;color:var(--muted)}
-.foot .wrap{padding-top:16px;padding-bottom:40px;display:grid;gap:10px}
+.foot .wrap{padding-top:16px;padding-bottom:40px;display:grid;gap:16px}
 .foot p{margin:0;max-width:60ch}
 .foot a{display:inline-block;padding:10px 0;margin:-10px 0;font-weight:600}
+.foot .policies{display:flex;flex-wrap:wrap;gap:10px 24px}
 
 @media (min-width:760px){
   .text{padding:88px 0 112px}

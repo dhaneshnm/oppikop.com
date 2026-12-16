@@ -104,5 +104,19 @@ check("no heading on the terms page is about ownership",
 check("the privacy page is there, with the company, the contact, Stripe and a date",
       policy_page("privacy", "Oppikop LLC", "hello@oppikop.com", "Stripe"))
 
+check("every page links to the refund policy, the terms and the privacy page in its footer",
+      [f"{p.name}: no link to {h}" for p in pages for h in ("/refund", "/terms", "/privacy")
+       if not any(h in f["links"] for f in p.all("footer"))])
+
+# Every link to a page or file of this site has something behind it.
+def target_exists(href):
+    path = urlsplit(href).path.strip("/")
+    return any((site / f).is_file() for f in ((path, f"{path}.html") if path else ("index.html",)))
+check("every link and file of this site that a page names is there",
+      [f"{p.name}: {v}" for p in pages for t in p.tags for a in ("href", "src")
+       if (v := t["attrs"].get(a, "")) and not urlsplit(v).scheme and not urlsplit(v).netloc and not v.startswith("#")
+       and not target_exists(v)]
+      + [f"{c.name}: {u}" for c in sorted(site.glob("*.css")) for u in re.findall(r'url\("([^"]+)"\)', c.read_text()) if not (site / u).is_file()])
+
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
