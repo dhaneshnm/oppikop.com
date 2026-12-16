@@ -13,7 +13,7 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 SPOKEN = ("alt", "aria-label", "placeholder", "title")  # attributes a visitor reads or hears
 
 class Page(HTMLParser):
-    """One page: its raw HTML, its tags with the text inside each, and the text a visitor can read or hear."""
+    """One page: its raw HTML, its tags with the text and links inside each, and the text a visitor can read or hear."""
     def __init__(self, path):
         super().__init__(convert_charrefs=True)
         self.name, self.raw = path.relative_to(site).as_posix(), path.read_text(encoding="utf-8")
@@ -22,11 +22,14 @@ class Page(HTMLParser):
         self.text = re.sub(r"\s+", " ", " ".join(self.parts))
 
     def handle_starttag(self, tag, attrs):
-        node = {"tag": tag, "attrs": {k: v or "" for k, v in attrs}, "text": ""}
+        node = {"tag": tag, "attrs": {k: v or "" for k, v in attrs}, "text": "", "links": []}
         self.tags.append(node)
         self.parts += [node["attrs"][a] for a in SPOKEN if a in node["attrs"]]
         if tag == "meta" and ("description" in node["attrs"].get("name", "") + node["attrs"].get("property", "")):
             self.parts.append(node["attrs"].get("content", ""))
+        if tag == "a":
+            for around in self.open:
+                around["links"].append(node["attrs"].get("href", ""))
         if tag not in VOID:
             self.open.append(node)
 
@@ -71,6 +74,13 @@ check("no script, style, image or frame comes from a host that is not on the lis
 OLD_PRICE = ("$40", "suggested price", "suggest a price")
 check("no page names the old price or asks for one",
       [f"{p.name}: {w}" for p in pages for w in OLD_PRICE if w in p.raw.lower() or w in p.text.lower()])
+
+# The pilot terms line by the form.
+pilot = [t for p in pages if p.name == "index.html" for t in p.all("p") if t["text"].startswith("Pilot terms:")]
+check("the pilot terms line names US dollars and 7 days, and links to the terms and the refund policy",
+      [f"{len(pilot)} pilot terms lines, not one"] if len(pilot) != 1 else
+      [f"no {w}" for w in ("US dollars", "7 days") if w not in pilot[0]["text"]]
+      + [f"no link to {h}" for h in ("/terms", "/refund") if h not in pilot[0]["links"]])
 
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
