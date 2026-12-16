@@ -109,14 +109,14 @@ left = re.findall(r"\[(?:YOUR[^\]]*|N)\]|\{[NR]\}", html)
 check("no placeholders left in the page", not left, ", ".join(left))
 for f in ("icon.svg", "icon.png", "apple-touch-icon.png", "favicon.ico", "og.png"):
     check(f"{f} exists", (site / f).is_file())
-refs = re.findall(r'url\("([^"]+)"\)|href="([^"#:]+)"', html)
+refs = re.findall(r'url\("([^"]+)"\)|href="([^"#:/][^"#:]*)"', html)  # files; check_site.py checks the links to other pages
 missing = [r for pair in refs for r in pair if r and not (site / r).is_file()]
 check("every local file the page links exists", not missing, ", ".join(missing))
 check("fonts are self-hosted, as in the app", "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html)
 check("no em dashes in the page", "\u2014" not in html)
 prices = re.findall(r"\$\d+", re.sub(r"<script.*?</script>|<style.*?</style>", "", html, flags=re.S))
 check("no fixed price on the page: each course has its own", not prices and "suggested price" not in html.lower(), ", ".join(prices))
-check("the pricing terms stand in full above the form", html.count("<p>Module 1 is free. Each course has its own price, because each course is built for one person. You see the price in US dollars before you pay. You pay once. There is no subscription. Ask within 7 days of paying and we refund you in full.</p>") == 1)
+check("the pilot terms stand in full above the form", html.count('<p>Pilot terms: module 1 is free. Each course has its own price in US dollars, shown before you pay. You pay once, with no subscription, and you can get a full refund within 7 days. We build up to 60 courses a month. Dhanesh will tell you by email if yours is one of them. Read the <a href="/terms">terms</a> and the <a href="/refund">refund policy</a>.</p>') == 1)
 check("the budget block states the price terms", html.count("<h3>Your budget</h3><p>Module 1 is free. Each course has its own price, because each course is built for one person. You see the price in US dollars before you pay. You pay once.</p>") == 1)
 check("the reply time is the same in both places", html.count("by email within 2 working days.") == 2 and len(re.findall(r"working days", html)) == 2)
 check("no script is loaded from a file or another site", not re.search(r"<script[^>]*\ssrc=", html))
