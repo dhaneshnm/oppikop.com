@@ -1,0 +1,3 @@
+# Hosts that script, link, img and iframe tags may name. One per line. check_site.py reads this.
+# Fonts, icons and images are self-hosted. oppikop.com is here for the canonical links.
+oppikop.com

@@ -1,0 +1,71 @@
+# check_site.py [SITE_DIR]
+# Checks the words, links and hosts of every public page (every .html file in SITE_DIR).
+# Needs only Python. Exits non-zero if any check fails, so CI blocks the deploy.
+import re, sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HERE = Path(__file__).resolve().parent
+site = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "site"
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+SPOKEN = ("alt", "aria-label", "placeholder", "title")  # attributes a visitor reads or hears
+
+class Page(HTMLParser):
+    """One page: its raw HTML, its tags with the text inside each, and the text a visitor can read or hear."""
+    def __init__(self, path):
+        super().__init__(convert_charrefs=True)
+        self.name, self.raw = path.relative_to(site).as_posix(), path.read_text(encoding="utf-8")
+        self.tags, self.open, self.parts = [], [], []
+        self.feed(self.raw); self.close()
+        self.text = re.sub(r"\s+", " ", " ".join(self.parts))
+
+    def handle_starttag(self, tag, attrs):
+        node = {"tag": tag, "attrs": {k: v or "" for k, v in attrs}, "text": ""}
+        self.tags.append(node)
+        self.parts += [node["attrs"][a] for a in SPOKEN if a in node["attrs"]]
+        if tag == "meta" and ("description" in node["attrs"].get("name", "") + node["attrs"].get("property", "")):
+            self.parts.append(node["attrs"].get("content", ""))
+        if tag not in VOID:
+            self.open.append(node)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.open) - 1, -1, -1):
+            if self.open[i]["tag"] == tag:
+                del self.open[i:]
+                break
+
+    def handle_data(self, data):
+        if self.open and self.open[-1]["tag"] in ("script", "style"):
+            return
+        self.parts.append(data)
+        for node in self.open:
+            node["text"] += data
+
+    def all(self, tag, **attrs):
+        return [t for t in self.tags if t["tag"] == tag and all(t["attrs"].get(k) == v for k, v in attrs.items())]
+
+results = []
+def check(name, problems):
+    """Passes when the list of problems is empty."""
+    results.append(not problems)
+    print(("PASS " if not problems else "FAIL ") + name + ("  [" + "; ".join(problems) + "]" if problems else ""))
+
+pages = [Page(p) for p in sorted(site.rglob("*.html"))]
+check("there are pages to check", [] if pages else [f"no .html file in {site}"])
+
+# No placeholders. "date of the commit" is looked for in the raw HTML, where it could hide inside a tag.
+PLACEHOLDERS = ("[", "]", "todo", "tbd", "xxx", "lorem")
+check("no placeholders on any page",
+      [f"{p.name}: {w}" for p in pages for w in PLACEHOLDERS if w in p.text.lower()]
+      + [f"{p.name}: date of the commit" for p in pages if "date of the commit" in p.raw.lower()])
+
+# No new external hosts. To add one on purpose, add it to allowed_hosts.txt.
+allowed = {h.strip() for h in (HERE / "allowed_hosts.txt").read_text().splitlines() if h.strip() and not h.startswith("#")}
+check("no script, style, image or frame comes from a host that is not on the list",
+      [f"{p.name}: {host}" for p in pages for t in p.tags if t["tag"] in ("script", "link", "img", "iframe")
+       for a in ("src", "href") if (host := urlsplit(t["attrs"].get(a, "").strip()).netloc.lower()) and host not in allowed])
+
+print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
+sys.exit(0 if all(results) else 1)
