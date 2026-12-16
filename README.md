@@ -7,7 +7,7 @@ Landing page for Oppikop LLC.
 | Path | What it is |
 |---|---|
 | `site/` | The published site: `index.html`, the app's icons (`icon.svg`, `icon.png`, `apple-touch-icon.png`, `favicon.ico`), `fonts/` (Archivo and Newsreader) and `og.png` (link preview image, 1200x630). Only this folder is deployed. |
-| `site/refund.html` | The refund policy. GitHub Pages serves it at `oppikop.com/refund`. When the words change, change its "Last updated" date. |
+| `site/refund.html`, `site/terms.html` | The policy pages. GitHub Pages serves them at `oppikop.com/refund` and `/terms`. When the words of one change, change its "Last updated" date. |
 | `site/pages.css` | Styles for the text pages. `index.html` keeps its own styles inside it, so a change to the shared look goes in both. |
 | `design/og-card.html` | Source of `og.png`. |
 | `apps-script/Code.gs` | Google Apps Script that saves each form answer as a row in the User Research Evidence Log. Not deployed by GitHub. It lives in the sheet. |
