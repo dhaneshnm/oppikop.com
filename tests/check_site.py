@@ -67,5 +67,10 @@ check("no script, style, image or frame comes from a host that is not on the lis
       [f"{p.name}: {host}" for p in pages for t in p.tags if t["tag"] in ("script", "link", "img", "iframe")
        for a in ("src", "href") if (host := urlsplit(t["attrs"].get(a, "").strip()).netloc.lower()) and host not in allowed])
 
+# Each course has its own price, and Oppikop sets it.
+OLD_PRICE = ("$40", "suggested price", "suggest a price")
+check("no page names the old price or asks for one",
+      [f"{p.name}: {w}" for p in pages for w in OLD_PRICE if w in p.raw.lower() or w in p.text.lower()])
+
 print(f"\n{sum(results)} of {len(results)} checks passed on {len(pages)} page(s)")
 sys.exit(0 if all(results) else 1)
