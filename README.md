@@ -10,7 +10,10 @@ Landing page for Oppikop LLC.
 | `design/og-card.html` | Source of `og.png`. |
 | `apps-script/Code.gs` | Google Apps Script that saves each form answer as a row in the User Research Evidence Log. Not deployed by GitHub. It lives in the sheet. |
 | `tests/test_form.py` | Playwright tests for the form, run against a stand-in for the Apps Script web app. They also run `Code.gs` against a stand-in spreadsheet to check the row it would write. |
-| `.github/workflows/deploy.yml` | Runs the tests on every push. Deploys `site/` to GitHub Pages only if every check passes. |
+| `tests/check_site.py` | Checks the words, links and hosts of every page in `site/`. Needs only Python. |
+| `tests/allowed_hosts.txt` | The outside hosts the pages may load from. `check_site.py` fails on any other. |
+| `.github/workflows/checks.yml` | Runs `check_site.py` on every push to any branch and on every pull request. |
+| `.github/workflows/deploy.yml` | Runs both test files on every pull request and every push to `main`. Deploys `site/` to GitHub Pages from `main` only if every check passes. |
 
 ## Look
 
@@ -60,6 +63,14 @@ Link format: `https://oppikop.com/?src=TAG`
 One short tag per campaign, in lowercase letters, digits and hyphens. A tag names a campaign only. Never put a person's name, email or any other personal detail in a link.
 
 ## Running the tests locally
+
+The page checks need nothing installed:
+
+```
+python tests/check_site.py site
+```
+
+The form tests need a browser:
 
 ```
 pip install playwright==1.49.1
