@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oppikop · Learn what you want in the time you have</title>
-<meta name="description" content="Oppikop builds a course for one person at a time, around your goal, your hours and what you already know. For adults with jobs, families and full weeks.">
+<title>Oppikop · Try a course before you pay for it</title>
+<meta name="description" content="Online courses for busy adults, with videos, readings, exercises and quizzes. Module 1 is free. Pay once for the rest.">
 <link rel="canonical" href="https://oppikop.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oppikop.com/">
 <meta property="og:site_name" content="Oppikop">
-<meta property="og:title" content="Learn what you want in the time you have">
-<meta property="og:description" content="Oppikop builds a course for one person at a time, around your goal, your hours and what you already know. For adults with jobs, families and full weeks.">
+<meta property="og:title" content="Try a course before you pay for it">
+<meta property="og:description" content="Online courses for busy adults, with videos, readings, exercises and quizzes. Module 1 is free. Pay once for the rest.">
 <meta property="og:image" content="https://oppikop.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oppikop. Learn what you want in the time you have.">
+<meta property="og:image:alt" content="Oppikop. Try a course before you pay for it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="application-name" content="Oppikop">
 <meta name="theme-color" content="#1d1b1b" media="(prefers-color-scheme: light)">
@@ -37,7 +37,7 @@
   --bg:#f4f3f3;--surface:#ffffff;--soft:#e9e7e7;--fg:#1d1b1b;--muted:#5d5a5a;--line:#1d1b1b;--hair:#d9d6d6;--accent:#c8191b;color-scheme:light;
 }
 :root{
-  --ink:#1d1b1b;--class:#6b6767;
+  --ink:#1d1b1b;
   --body:"Archivo",Helvetica,Arial,sans-serif;--read:"Newsreader",Georgia,"Times New Roman",serif;
 }
 .ink{
@@ -72,9 +72,10 @@ main{overflow-wrap:anywhere}
 .word{white-space:nowrap;font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
 .eye{display:inline-block;position:relative;box-sizing:border-box;width:24px;height:24px;margin-right:3px;border:6px solid;overflow:hidden;text-indent:100%}
 .eye::after{content:"";position:absolute;left:4px;top:2px;width:6px;height:6px;background:var(--accent)}
-.actions{margin-left:auto;font-size:13px}
+.actions{margin-left:auto;display:flex;gap:4px;font-size:13px}
 .actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid;color:var(--fg);font-weight:600;text-decoration:none}
 .actions a:hover{color:var(--accent)}
+.actions a.plain{border-color:transparent}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin:0;padding:0 24px;border:0;border-radius:0;background:var(--fg);color:var(--bg);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--accent);color:var(--bg)}
@@ -106,41 +107,20 @@ h1{margin:0 0 18px;font:600 clamp(36px,10.2vw,46px)/1.02 var(--read);letter-spac
 .aside{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .aside .note{max-width:34em}
 .aside .note a{color:var(--fg)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.more{display:inline-flex;align-items:center;min-height:44px;color:var(--fg);font-weight:600;text-underline-offset:3px}
+.more:hover{color:var(--accent)}
 
-/* The why, last before the form. The class again, now sorted by how well each student did: ninety-two squares in a bell.
-   The red square is a student taught one to one, two standard deviations to the right. */
-.idea{padding:56px 0 64px}
-.idea-grid{display:grid;gap:30px}
-.idea-text{display:contents}
-.idea-head{order:1}
-.chart{order:2;margin:0;min-width:0}
-.reads{order:3;display:grid;gap:16px}
-.kicker{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--muted)}
-.reads p{margin:0;font:400 19px/1.6 var(--read)}
-.reads p:first-child{font-size:clamp(21px,2vw,25px);line-height:1.42}
-.plot{position:relative}
-.plot svg{display:block;width:100%;height:auto}
-.c-class rect{fill:var(--class)}
-.c-one{fill:var(--accent)}
-.axis{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
-.stem{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
-.lab{position:absolute;top:0;margin:0;max-width:44%;font-size:13px;font-weight:600;line-height:1.25}
-.lab-class{left:2.1%;display:flex;gap:8px}
-.lab-class i{flex:none;width:11px;height:11px;margin-top:2px;background:var(--class)}
-.lab-tutor{right:15.53%;text-align:right;text-wrap:balance}
-/* Under the axis, from the middle of the class: how far the one moved. */
-.dims{margin-left:50%;padding-top:14px;display:grid;gap:12px;font-size:13px;line-height:1.3}
-.bar{position:relative;display:block;width:63.158%;height:10px;margin-bottom:7px}
-.third .bar{width:10.526%}
-.bar::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:var(--accent)}
-.third .bar::before{background:var(--muted)}
-.bar i{position:absolute;top:0;left:0;width:10px;height:10px;margin-left:-5px;background:var(--class)}
-.bar i:last-child{left:100%;background:var(--accent)}
-.third .bar i:last-child{background:var(--bg);border:1px dashed var(--fg)}
-.dl{display:block;font-weight:600}
-.third .dl{font-weight:400;color:var(--muted)}
+/* The courses, first after the opening: one card each. */
+.sub{margin:16px 0 0;font:400 20px/1.5 var(--read);color:var(--muted);max-width:30em}
+.courses{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
+.course{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px;background:var(--surface);border-top:4px solid var(--line)}
+.course h3{margin:0;font:600 clamp(26px,2.6vw,32px)/1.12 var(--read);letter-spacing:-.012em;text-wrap:balance}
+.course p{margin:0;font-size:16px;line-height:1.55;color:var(--muted)}
+.course .price{margin-top:auto;padding-top:8px;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.course .btn{min-height:48px;font-size:15px}
 
-/* Four things, set around the one. */
+/* What it costs: four squares, set around the one. */
 .four-grid{display:grid;gap:30px}
 .around{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr}
 .around li{padding:20px}
@@ -151,6 +131,7 @@ h1{margin:0 0 18px;font:600 clamp(36px,10.2vw,46px)/1.02 var(--read);letter-spac
 .around::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-12px 0 0 -12px;background:var(--accent);box-shadow:0 0 0 8px var(--bg)}
 .around h3{margin:0 0 6px;font:600 clamp(22px,2.9vw,36px)/1.1 var(--read);letter-spacing:-.014em}
 .around p{margin:0;font-size:15px;line-height:1.5;color:var(--muted);max-width:24em}
+.after{margin-top:32px}
 
 /* The reasons, read down like a contents page. */
 .why{background:var(--soft)}
@@ -183,11 +164,8 @@ form{margin:0;display:flex;flex-direction:column;gap:18px}
 .row2 .field{flex:1 1 200px;min-width:0}
 .field{display:flex;flex-direction:column;gap:6px}
 label{font-size:14px;color:var(--muted)}
-input,textarea,select{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--muted);border-radius:0;background:var(--surface);color:var(--fg);font:inherit;font-size:17px}
+input,textarea{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--muted);border-radius:0;background:var(--surface);color:var(--fg);font:inherit;font-size:17px}
 textarea{padding:10px 12px;line-height:1.5;resize:vertical}
-select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);
-  background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 ::placeholder{color:var(--muted);opacity:1}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 form .btn{align-self:flex-start;min-height:48px;font-size:15px}
@@ -205,12 +183,7 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 
 @media (min-width:760px){
   .sec{padding:96px 0}
-  .lab{font-size:15px}
-  .lab-class i{width:14px;height:14px}
-  .dims{font-size:15px;padding-top:16px}
-  .bar{height:14px}
-  .bar::before{top:6px}
-  .bar i{width:14px;height:14px;margin-left:-7px}
+  .course{padding:32px}
   .around li{padding:36px 40px}
   .around::after{width:30px;height:30px;margin:-16px 0 0 -16px;box-shadow:0 0 0 12px var(--bg)}
   .around p{font-size:16px}
@@ -233,10 +206,6 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
   h1{margin-bottom:26px;font-size:clamp(40px,5vw,80px);font-size:clamp(40px,10.6cqw,80px)}
   .lede{font-size:22px;max-width:27em}
   .aside{margin-top:34px}
-  .idea{padding:104px 0 112px}
-  .idea-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:80px;align-items:center}
-  .idea-text{display:block}
-  .idea-head{margin-bottom:30px}
   .four-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;align-items:start}
 }
 @media (min-width:960px){
@@ -252,7 +221,7 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 <div class="ink">
 <header class="topbar">
 <a class="brand" href="#top" aria-label="Oppikop"><span class="word" aria-hidden="true"><span class="eye">O</span>ppikop</span></a>
-<nav class="actions"><a href="https://app.oppikop.com/">Sign in</a></nav>
+<nav class="actions"><a class="plain" href="https://app.oppikop.com/courses">Courses</a><a href="https://app.oppikop.com/">Sign in</a></nav>
 </header>
 
 <main>
@@ -260,35 +229,49 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 <section id="top" class="hero">
 <div class="crowd" aria-hidden="true"><span class="anchor"></span></div>
 <div class="hero-copy">
-<h1>Learn what you want in the time you have</h1>
-<p class="lede">Oppikop builds a course for one person at a time, around your goal, your hours and what you already know. It's for adults with jobs, families and full weeks.</p>
+<h1>Try a course before you pay for it</h1>
+<p class="lede">Oppikop makes online courses for busy adults. Each one has videos, readings, exercises and quizzes, and ends with a final. Module 1 is free, with no sign-up. If you want the rest, you pay once.</p>
 <div class="aside">
-<a class="btn" href="#ask">Tell us what you want to learn</a>
+<div class="cta"><a class="btn" href="#courses">See the courses</a><a class="more" href="#ask">Don't see your topic? Ask for it</a></div>
 <p class="note">Built by <a href="https://www.linkedin.com/in/dneelamana/" target="_blank" rel="noopener">Dhanesh Neela Mana</a>, who worked at Amazon and was cofounder and CTO of MasterEd, an AI learning platform for companies.</p>
 </div>
 </div>
 </section>
 
-<section class="sec paper" aria-labelledby="h-how">
+<section id="courses" class="sec paper" aria-labelledby="h-courses">
 <div class="wrap">
-<h2 class="h" id="h-how">How it works</h2>
-<ol class="steps">
-<li><span class="n">1</span><h3>Tell us</h3><p>What you want to learn, what you've tried and how many hours a week you have. Dhanesh replies by email within 2 working days.</p></li>
-<li><span class="n">2</span><h3>We build your course</h3><p>Lessons, videos and quizzes, with a final at the end, sized to the hours you have. Module 1 is free.</p></li>
-<li><span class="n">3</span><h3>Learn with a TA</h3><p>After each module, an AI teaching assistant tells you what you missed. In the full course, you can also ask it questions.</p></li>
-</ol>
+<h2 class="h" id="h-courses">Courses</h2>
+<p class="sub">Play the first module free, then decide.</p>
+<ul class="courses">
+<li class="course"><h3 id="c-formal-verification">Formal Verification for App Developers</h3><p>Find bugs that passing tests miss, like a customer charged twice.</p><p class="price">$25 · Module 1 free</p><a class="btn" href="https://app.oppikop.com/courses/formal-verification-app-developers" aria-describedby="c-formal-verification">See the course</a></li>
+</ul>
 </div>
 </section>
 
-<section class="sec paper" aria-labelledby="h-four">
+<section class="sec paper" aria-labelledby="h-how">
+<div class="wrap">
+<h2 class="h" id="h-how">How a course works</h2>
+<ol class="steps">
+<li><span class="n">1</span><h3>Play module 1 free</h3><p>You don't need an account or a card. Watch the videos, do the reading and exercises, and take the quiz.</p></li>
+<li><span class="n">2</span><h3>See what you missed</h3><p>After the quiz, an AI teaching assistant writes you a note on what to go back to.</p></li>
+<li><span class="n">3</span><h3>Pay once for the rest</h3><p>The other modules and the final open. You can also ask the AI teaching assistant your own questions. Its answers can be wrong, so check anything important.</p></li>
+</ol>
+<p class="note after">The courses are made with AI, including the voice in the videos.</p>
+</div>
+</section>
+
+<section class="sec paper" aria-labelledby="h-cost">
 <div class="wrap four-grid">
-<h2 class="h" id="h-four">Built around four things</h2>
+<h2 class="h" id="h-cost">What it costs</h2>
+<div>
 <ul class="around">
-<li><h3>Your goal</h3><p>What you want to learn and why now.</p></li>
-<li><h3>Your time</h3><p>The hours you actually have each week.</p></li>
-<li><h3>Your budget</h3><p>Module 1 is free. After that, each course has its own price, because it's built for one person. You pay once.</p></li>
-<li><h3>Your starting point</h3><p>What you already know and what you've tried.</p></li>
+<li><h3>Module 1</h3><p>Free.</p></li>
+<li><h3>The rest</h3><p>Each course shows its price in US dollars before you pay, plus tax where it applies. You pay once. There is no subscription.</p></li>
+<li><h3>Refunds</h3><p>Email <a href="mailto:hello@oppikop.com">hello@oppikop.com</a> within 7 days of paying and you get a full refund. You don't need to give a reason.</p></li>
+<li><h3>Your receipt</h3><p>Link, part of Stripe, takes the payment. Your receipt and card statement will say Link. You can also ask Link for a refund.</p></li>
 </ul>
+<p class="note after">Read the <a href="/terms">terms</a> and the <a href="/refund">refund policy</a>.</p>
+</div>
 </div>
 </section>
 
@@ -304,46 +287,13 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 </div>
 </section>
 
-<section class="idea" aria-labelledby="h-idea">
-<div class="wrap idea-grid">
-<div class="idea-text">
-<div class="idea-head">
-<p class="kicker">The idea behind it</p>
-<h2 class="h" id="h-idea">Why one person at a time</h2>
-</div>
-<div class="reads">
-<p>In 1984, the education researcher Benjamin Bloom reported that students taught one to one by a tutor did two standard deviations better than students taught in a class.</p>
-<p>Later studies find a smaller gain, about a third of a standard deviation on average. That's still more than most education programs manage.</p>
-<p>Those studies are mostly of school students, and most adults can't hire a tutor. Oppikop uses AI to make the next best thing, a course built for one person.</p>
-</div>
-</div>
-<figure class="chart">
-<div class="plot">
-<p class="lab lab-class" aria-hidden="true"><i></i>Taught in a class</p>
-<p class="lab lab-tutor" aria-hidden="true">Taught one to one by a tutor</p>
-<svg viewBox="0 0 190 150" role="img" aria-label="A class drawn as grey squares stacked into a bell curve along one axis, most of them in the middle. One red square stands two standard deviations to the right of the middle, beyond almost every square in the class: a student taught one to one by a tutor, as Bloom reported in 1984. Later studies put the gain at about a third of a standard deviation.">
-<g class="c-class"><rect x="11.5" y="137.5" width="7" height="7"/><rect x="21.5" y="137.5" width="7" height="7"/><rect x="31.5" y="137.5" width="7" height="7"/><rect x="31.5" y="127.5" width="7" height="7"/><rect x="41.5" y="137.5" width="7" height="7"/><rect x="41.5" y="127.5" width="7" height="7"/><rect x="41.5" y="117.5" width="7" height="7"/><rect x="51.5" y="137.5" width="7" height="7"/><rect x="51.5" y="127.5" width="7" height="7"/><rect x="51.5" y="117.5" width="7" height="7"/><rect x="51.5" y="107.5" width="7" height="7"/><rect x="51.5" y="97.5" width="7" height="7"/><rect x="61.5" y="137.5" width="7" height="7"/><rect x="61.5" y="127.5" width="7" height="7"/><rect x="61.5" y="117.5" width="7" height="7"/><rect x="61.5" y="107.5" width="7" height="7"/><rect x="61.5" y="97.5" width="7" height="7"/><rect x="61.5" y="87.5" width="7" height="7"/><rect x="61.5" y="77.5" width="7" height="7"/><rect x="71.5" y="137.5" width="7" height="7"/><rect x="71.5" y="127.5" width="7" height="7"/><rect x="71.5" y="117.5" width="7" height="7"/><rect x="71.5" y="107.5" width="7" height="7"/><rect x="71.5" y="97.5" width="7" height="7"/><rect x="71.5" y="87.5" width="7" height="7"/><rect x="71.5" y="77.5" width="7" height="7"/><rect x="71.5" y="67.5" width="7" height="7"/><rect x="71.5" y="57.5" width="7" height="7"/><rect x="71.5" y="47.5" width="7" height="7"/><rect x="81.5" y="137.5" width="7" height="7"/><rect x="81.5" y="127.5" width="7" height="7"/><rect x="81.5" y="117.5" width="7" height="7"/><rect x="81.5" y="107.5" width="7" height="7"/><rect x="81.5" y="97.5" width="7" height="7"/><rect x="81.5" y="87.5" width="7" height="7"/><rect x="81.5" y="77.5" width="7" height="7"/><rect x="81.5" y="67.5" width="7" height="7"/><rect x="81.5" y="57.5" width="7" height="7"/><rect x="81.5" y="47.5" width="7" height="7"/><rect x="81.5" y="37.5" width="7" height="7"/><rect x="91.5" y="137.5" width="7" height="7"/><rect x="91.5" y="127.5" width="7" height="7"/><rect x="91.5" y="117.5" width="7" height="7"/><rect x="91.5" y="107.5" width="7" height="7"/><rect x="91.5" y="97.5" width="7" height="7"/><rect x="91.5" y="87.5" width="7" height="7"/><rect x="91.5" y="77.5" width="7" height="7"/><rect x="91.5" y="67.5" width="7" height="7"/><rect x="91.5" y="57.5" width="7" height="7"/><rect x="91.5" y="47.5" width="7" height="7"/><rect x="91.5" y="37.5" width="7" height="7"/><rect x="91.5" y="27.5" width="7" height="7"/><rect x="101.5" y="137.5" width="7" height="7"/><rect x="101.5" y="127.5" width="7" height="7"/><rect x="101.5" y="117.5" width="7" height="7"/><rect x="101.5" y="107.5" width="7" height="7"/><rect x="101.5" y="97.5" width="7" height="7"/><rect x="101.5" y="87.5" width="7" height="7"/><rect x="101.5" y="77.5" width="7" height="7"/><rect x="101.5" y="67.5" width="7" height="7"/><rect x="101.5" y="57.5" width="7" height="7"/><rect x="101.5" y="47.5" width="7" height="7"/><rect x="101.5" y="37.5" width="7" height="7"/><rect x="111.5" y="137.5" width="7" height="7"/><rect x="111.5" y="127.5" width="7" height="7"/><rect x="111.5" y="117.5" width="7" height="7"/><rect x="111.5" y="107.5" width="7" height="7"/><rect x="111.5" y="97.5" width="7" height="7"/><rect x="111.5" y="87.5" width="7" height="7"/><rect x="111.5" y="77.5" width="7" height="7"/><rect x="111.5" y="67.5" width="7" height="7"/><rect x="111.5" y="57.5" width="7" height="7"/><rect x="111.5" y="47.5" width="7" height="7"/><rect x="121.5" y="137.5" width="7" height="7"/><rect x="121.5" y="127.5" width="7" height="7"/><rect x="121.5" y="117.5" width="7" height="7"/><rect x="121.5" y="107.5" width="7" height="7"/><rect x="121.5" y="97.5" width="7" height="7"/><rect x="121.5" y="87.5" width="7" height="7"/><rect x="121.5" y="77.5" width="7" height="7"/><rect x="131.5" y="137.5" width="7" height="7"/><rect x="131.5" y="127.5" width="7" height="7"/><rect x="131.5" y="117.5" width="7" height="7"/><rect x="131.5" y="107.5" width="7" height="7"/><rect x="131.5" y="97.5" width="7" height="7"/><rect x="141.5" y="137.5" width="7" height="7"/><rect x="141.5" y="127.5" width="7" height="7"/><rect x="141.5" y="117.5" width="7" height="7"/><rect x="151.5" y="137.5" width="7" height="7"/><rect x="151.5" y="127.5" width="7" height="7"/><rect x="161.5" y="137.5" width="7" height="7"/><rect x="171.5" y="137.5" width="7" height="7"/></g>
-<line class="stem" x1="155" y1="47" x2="155" y2="123"/>
-<rect class="c-one" x="149.5" y="32" width="11" height="11"/>
-<line class="axis" x1="4" y1="147" x2="186" y2="147"/>
-</svg>
-</div>
-<div class="dims" aria-hidden="true">
-<div><span class="bar"><i></i><i></i></span><span class="dl">1984: two standard deviations</span></div>
-<div class="third"><span class="bar"><i></i><i></i></span><span class="dl">Later studies: about a third</span></div>
-</div>
-</figure>
-</div>
-</section>
-
 <section id="ask" class="ask" aria-labelledby="h-ask">
 <div class="wrap ask-grid">
 <div class="ask-intro">
 <div class="crowd" aria-hidden="true"><span class="anchor"></span></div>
-<h2 id="h-ask">What do you want to learn?</h2>
-<p>Only your email and what you want to learn are needed. The rest helps.</p>
-<p class="strong">Dhanesh reads every answer and replies himself. Sending it costs nothing.</p>
-<p>Pilot terms: module 1 is free. Each course has its own price in US dollars, plus tax where it applies, shown before you pay. You pay once, with no subscription, and you can get a full refund within 7 days. Dhanesh will tell you by email whether we can build yours. Read the <a href="/terms">terms</a> and the <a href="/refund">refund policy</a>.</p>
+<h2 id="h-ask">Don't see your topic?</h2>
+<p>Tell us what you want to learn. We may build a course on it. It will be a general course on that topic. We can't fit it to your level or your schedule.</p>
+<p class="strong">Dhanesh reads every request and replies by email within 2 working days. Asking costs nothing.</p>
 </div>
 <div class="card paper">
 <form id="ask-form" novalidate>
@@ -355,24 +305,14 @@ form .btn{align-self:flex-start;min-height:48px;font-size:15px}
 <div class="field"><label for="why_now">What made you look into this now? (optional)</label><textarea id="why_now" name="why_now" rows="3" maxlength="4000" aria-describedby="why_now-help"></textarea><p class="note" id="why_now-help">Leave it blank if nothing did.</p></div>
 <div class="field"><label for="tried">What have you already tried? (optional)</label><textarea id="tried" name="tried" rows="3" maxlength="4000" placeholder="Courses, books, videos, a tutor, nothing yet."></textarea></div>
 <div class="field"><label for="blocker">What got in the way? (optional)</label><textarea id="blocker" name="blocker" rows="3" maxlength="4000"></textarea></div>
-<div class="field"><label for="hours">How many hours a week can you give it? (optional)</label>
-<select id="hours" name="hours">
-<option value="">Choose one</option>
-<option>Under 2 hours</option>
-<option>2 to 4 hours</option>
-<option>5 to 8 hours</option>
-<option>More than 8 hours</option>
-<option>Not sure yet</option>
-</select></div>
-<div class="field"><label for="budget">What price fits your budget? (optional)</label><input id="budget" name="budget" type="text" maxlength="100" autocomplete="off"></div>
 <input type="hidden" name="source" value="">
 <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<button class="btn" type="submit">Send my answer</button>
+<button class="btn" type="submit">Send my request</button>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </form>
 <div id="thanks" class="thanks" hidden>
 <h2 tabindex="-1">Thank you.</h2>
-<p>Your answer is in. Dhanesh will reply by email within 2 working days.</p>
+<p>Your request is in. Dhanesh will reply by email within 2 working days.</p>
 <button id="again" class="link" type="button">Send another</button>
 </div>
 </div>
@@ -434,11 +374,11 @@ const ENDPOINT = "";
         thanks.querySelector("h2").focus();
       })
       .catch(function () {
-        showError("Something went wrong and your answer was not sent. Please try again, or email hello@oppikop.com.");
+        showError("Something went wrong and your request was not sent. Please try again, or email hello@oppikop.com.");
       })
       .then(function () {
         button.disabled = false;
-        button.textContent = "Send my answer";
+        button.textContent = "Send my request";
       });
   });
 

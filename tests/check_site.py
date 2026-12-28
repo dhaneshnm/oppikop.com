@@ -75,12 +75,17 @@ OLD_PRICE = ("$40", "suggested price", "suggest a price")
 check("no page names the old price or asks for one",
       [f"{p.name}: {w}" for p in pages for w in OLD_PRICE if w in p.raw.lower() or w in p.text.lower()])
 
-# The pilot terms line by the form.
-pilot = [t for p in pages if p.name == "index.html" for t in p.all("p") if t["text"].startswith("Pilot terms:")]
-check("the pilot terms line names US dollars and 7 days, and links to the terms and the refund policy",
-      [f"{len(pilot)} pilot terms lines, not one"] if len(pilot) != 1 else
-      [f"no {w}" for w in ("US dollars", "7 days") if w not in pilot[0]["text"]]
-      + [f"no link to {h}" for h in ("/terms", "/refund") if h not in pilot[0]["links"]])
+# Courses are general courses. No page says one is fitted to the person who takes it.
+FITTED = ("one person at a time", "built for one person", "built around your goal")
+check("no page says a course is fitted to one person",
+      [f"{p.name}: {w}" for p in pages for w in FITTED if w in p.text.lower()])
+
+# The "What it costs" section on the main page.
+cost = [t for p in pages if p.name == "index.html" for t in p.all("section", **{"aria-labelledby": "h-cost"})]
+check("what it costs names US dollars, 7 days and Link, and links to the terms and the refund policy",
+      [f"{len(cost)} cost sections, not one"] if len(cost) != 1 else
+      [f"no {w}" for w in ("US dollars", "7 days", "no subscription", "Link") if w not in cost[0]["text"]]
+      + [f"no link to {h}" for h in ("/terms", "/refund") if h not in cost[0]["links"]])
 
 # The policy pages. GitHub Pages serves /refund from refund.html.
 UPDATED = r"Last updated: (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b"
